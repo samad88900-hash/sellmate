@@ -160,7 +160,7 @@
             <span id="accountEmail">Signed in</span>
           </div>
           <button class="btn ghost full" id="changePasswordBtn" type="button">Change password</button>
-          <button class="btn ghost full biometric-btn" id="enablePasskeyBtn" type="button" hidden>👆 Enable fingerprint / Face ID</button>
+          <button class="btn ghost full biometric-btn passkey-enable-btn" id="enablePasskeyBtn" type="button" hidden>👆 Enable fingerprint / Face ID</button>
           <p class="account-hint" id="passkeyHint" hidden></p>
           <button class="btn ghost full" id="logoutBtn" type="button">Log out</button>
           <button class="btn danger-ghost full" id="deleteAccountBtn" type="button">Delete account</button>
@@ -467,6 +467,8 @@
                 <div class="connection"><div><strong>WhatsApp</strong><small>Opens wa.me with your draft. No automatic messages.</small></div><span class="status-tag">Ready</span></div>
                 <div class="connection"><div><strong>Instagram</strong><small>Copy a draft and paste it into a DM. Optional profile link.</small></div><span class="status-tag">Ready</span></div>
                 <div class="connection"><div><strong>AI replies</strong><small>Drafts are generated offline from your own data. No API key yet.</small></div><span class="status-tag">Offline</span></div>
+                <div class="connection passkey-connection"><div><strong>Fingerprint / Face ID</strong><small>One-tap login on this device. Register once, then use the login button.</small></div><button class="btn ghost mini-btn passkey-enable-btn" id="enablePasskeyMoreBtn" type="button" hidden>Enable</button></div>
+                <p class="backup-meta" id="passkeyMoreHint" hidden></p>
               </section>
             </div>
           </div>

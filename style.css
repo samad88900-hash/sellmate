@@ -597,7 +597,10 @@ html[data-theme="light"] .sidebar { background: var(--bg); }
   color: var(--muted);
   text-align: center;
 }
-.auth-hint[hidden], .account-hint[hidden], .biometric-btn[hidden] { display: none; }
+.auth-hint.warn, .account-hint.warn, .backup-meta.warn { color: var(--red); }
+.auth-hint.ok, .account-hint.ok, .backup-meta.ok { color: var(--accent); }
+.auth-hint[hidden], .account-hint[hidden], .biometric-btn[hidden], .backup-meta[hidden] { display: none; }
+.passkey-connection .btn { flex: 0 0 auto; }
 .account-card { display: grid; gap: 10px; }
 .account-meta strong { display: block; font-size: 13px; }
 .account-meta span { display: block; font-size: 11px; color: var(--muted); word-break: break-word; }

@@ -55,6 +55,7 @@
   let editingCustomer = null;
   let activePhone = null;
   let currentDraft = "";
+  let passkeyController = null;
 
   function uiText(ur, en) {
     return window.SellMateLang && window.SellMateLang.isEnglish() ? en : ur;
@@ -397,7 +398,10 @@
     "Passkey is active on this account.": "Is account par passkey active hai.",
     "Enable fingerprint / Face ID on this device for one-tap login.": "One-tap login ke liye is device par fingerprint / Face ID enable karein.",
     "Use a passkey you registered earlier.": "Pehle register kiya hua passkey use karein.",
-    "Sign in first, then register this device for fingerprint / Face ID.": "Pehle sign in karein, phir is device ko fingerprint / Face ID ke liye register karein."
+    "Sign in first, then register this device for fingerprint / Face ID.": "Pehle sign in karein, phir is device ko fingerprint / Face ID ke liye register karein.",
+    "This domain is not allowed for passkeys. Add it in Supabase Passkeys settings.": "Ye domain passkeys ke liye allowed nahi hai. Supabase Passkeys settings me is origin ko add karein.",
+    "No fingerprint / Face ID prompt appeared. Register this device first, or try again.": "Koi fingerprint / Face ID prompt nahi aaya. Pehle is device ko register karein, ya dobara try karein.",
+    "Cancel": "Cancel karein"
   };
 
   function localizeMessage(message) {
@@ -604,6 +608,13 @@
       el.textContent = text;
       el.className = cls + (el.id === "phoneStatus" ? " phone-status" : "");
     });
+  }
+
+  function setBiometricStatus(message, type) {
+    const el = document.getElementById("biometricHint");
+    if (!el) return;
+    el.textContent = localizeMessage(message || "");
+    el.className = "auth-hint" + (type ? " " + type : "");
   }
 
   function showAuthScreen() {
@@ -841,7 +852,8 @@
   }
 
   function passkeyError(error, fallback) {
-    const raw = String((error && (error.code || error.error_code || error.message)) || error || "");
+    const raw = [error && error.code, error && error.error_code, error && error.message, error && error.name, error]
+      .filter(Boolean).map(String).join(" ");
     if (/passkey_disabled|not enabled/i.test(raw)) {
       return uiText("Is Supabase project me biometric login enable nahi hai. Authentication settings me Passkeys on karein.", "Biometric login is not enabled for this Supabase project. Enable Passkeys in Authentication settings.");
     }
@@ -854,13 +866,16 @@
     if (/challenge_expired/i.test(raw)) {
       return uiText("Biometric prompt expire ho gaya. Button dobara dabayein.", "That biometric prompt expired. Tap the button again.");
     }
+    if (/invalid[ _-]?domain|rp_id|relying party|invalid[ _-]?origin|origin.*not.*allow/i.test(raw)) {
+      return uiText("Ye domain passkeys ke liye allowed nahi hai. Supabase Passkeys settings me is origin ko add karein.", "This domain is not allowed for passkeys. Add it in Supabase Passkeys settings.");
+    }
     if (/cancel|abort|notallowed/i.test(raw)) {
       return uiText("Biometric prompt cancel ho gaya.", "Biometric prompt was cancelled.");
     }
     return friendlyError(error, fallback);
   }
 
-  async function signInWithPasskey() {
+  async function signInWithPasskey(signal) {
     const methods = passkeyMethods();
     if (!methods.signIn || !methods.register) {
       throw new Error(uiText("Is app version me passkey support nahi hai. Page reload karein.", "This app build does not include passkey support. Reload the page."));
@@ -869,9 +884,11 @@
       throw new Error(uiText("Yahan fingerprint / Face ID support nahi hai. SellMate ko HTTPS ya localhost par kholein.", "Fingerprint / Face ID is not supported here. Open SellMate over HTTPS or localhost."));
     }
     setAuthStatus("Waiting for fingerprint / Face ID...");
-    const { error } = await methods.signIn();
+    setBiometricStatus("Waiting for fingerprint / Face ID...");
+    const { error } = await methods.signIn({ options: { signal } });
     if (error) throw error;
     setAuthStatus("");
+    setBiometricStatus("");
   }
 
   async function registerPasskey() {
@@ -888,8 +905,8 @@
       toast(uiText("Yahan fingerprint / Face ID support nahi hai. SellMate ko HTTPS ya localhost par kholein.", "Fingerprint / Face ID is not supported here. Open SellMate over HTTPS or localhost."), "warn");
       return;
     }
-    const btn = document.getElementById("enablePasskeyBtn");
-    if (btn) btn.disabled = true;
+    const btns = document.querySelectorAll(".passkey-enable-btn");
+    btns.forEach((b) => { b.disabled = true; });
     try {
       const { data, error } = await methods.register();
       if (error) throw error;
@@ -898,29 +915,41 @@
     } catch (err) {
       toast(passkeyError(err, uiText("Passkey register nahi ho saka.", "Could not register passkey.")), "warn");
     } finally {
-      if (btn) btn.disabled = false;
+      btns.forEach((b) => { b.disabled = false; });
     }
   }
 
   async function refreshPasskeyState() {
     const loginHint = document.getElementById("biometricHint");
-    const enableBtn = document.getElementById("enablePasskeyBtn");
-    const hint = document.getElementById("passkeyHint");
-    if (!enableBtn || !hint) return;
+    const enableBtns = document.querySelectorAll(".passkey-enable-btn");
+    const hints = [document.getElementById("passkeyHint"), document.getElementById("passkeyMoreHint")].filter(Boolean);
+    if (!enableBtns.length) return;
+    const showLoginHint = (text, type) => {
+      if (!loginHint) return;
+      loginHint.textContent = localizeMessage(text);
+      loginHint.className = "auth-hint" + (type ? " " + type : "");
+    };
+    const setHints = (text, type) => hints.forEach((el) => {
+      el.hidden = false;
+      el.textContent = localizeMessage(text);
+      el.className = (el.id === "passkeyMoreHint" ? "backup-meta" : "account-hint") + (type ? " " + type : "");
+    });
+    const hideAll = () => {
+      enableBtns.forEach((b) => { b.hidden = true; });
+      hints.forEach((el) => { el.hidden = true; });
+    };
     const methods = passkeyMethods();
     if (!methods.signIn || !methods.register || !passkeySupported()) {
-      enableBtn.hidden = true;
-      hint.hidden = true;
-      if (loginHint) loginHint.textContent = uiText("Yahan fingerprint / Face ID support nahi hai. SellMate ko HTTPS ya localhost par kholein.", "Fingerprint / Face ID is not supported here. Open SellMate over HTTPS or localhost.");
+      hideAll();
+      showLoginHint(uiText("Yahan fingerprint / Face ID support nahi hai. SellMate ko HTTPS ya localhost par kholein.", "Fingerprint / Face ID is not supported here. Open SellMate over HTTPS or localhost."), "warn");
+      return;
+    }
+    if (!isCloudUser()) {
+      hideAll();
+      showLoginHint(uiText("Pehle sign in karke is device par passkey register karein.", "Sign in first, then register this device for fingerprint / Face ID."));
       return;
     }
     const platform = await platformAuthenticatorAvailable();
-    if (!isCloudUser()) {
-      enableBtn.hidden = true;
-      hint.hidden = true;
-      if (loginHint) loginHint.textContent = uiText("Pehle sign in karke is device par passkey register karein.", "Sign in first, then register this device for fingerprint / Face ID.");
-      return;
-    }
     let count = 0;
     if (methods.list) {
       try {
@@ -928,14 +957,19 @@
         count = Array.isArray(res && res.data) ? res.data.length : 0;
       } catch (_) {}
     }
-    enableBtn.hidden = !platform || count > 0;
-    hint.hidden = !platform;
-    hint.textContent = count > 0
-      ? uiText("Is account par passkey active hai.", "Passkey is active on this account.")
-      : uiText("One-tap login ke liye is device par fingerprint / Face ID enable karein.", "Enable fingerprint / Face ID on this device for one-tap login.");
-    if (loginHint) loginHint.textContent = count > 0
-      ? uiText("Pehle register kiya hua passkey use karein.", "Use a passkey you registered earlier.")
-      : uiText("Pehle sign in karke is device par passkey register karein.", "Sign in first, then register this device for fingerprint / Face ID.");
+    enableBtns.forEach((b) => { b.hidden = count > 0; });
+    if (count > 0) {
+      setHints(uiText("Is account par passkey active hai.", "Passkey is active on this account."), "ok");
+      showLoginHint(uiText("Pehle register kiya hua passkey use karein.", "Use a passkey you registered earlier."));
+      return;
+    }
+    const setupMsg = uiText("Is device par fingerprint / Face ID setup nahi hai. Pehle screen lock / Face ID enable karein.", "No fingerprint / Face ID is set up on this device. Enable screen lock / Face ID first.");
+    setHints(platform
+      ? uiText("One-tap login ke liye is device par fingerprint / Face ID enable karein.", "Enable fingerprint / Face ID on this device for one-tap login.")
+      : setupMsg, platform ? "" : "warn");
+    showLoginHint(platform
+      ? uiText("Pehle sign in karke is device par passkey register karein.", "Sign in first, then register this device for fingerprint / Face ID.")
+      : setupMsg, platform ? "" : "warn");
   }
 
   function normalizePhone(raw) {
@@ -3192,13 +3226,32 @@ function copyInvoice() {
     document.getElementById("googleAuthBtn").addEventListener("click", async () => { try { await signInWithGoogle(); } catch (err) { setAuthStatus(friendlyError(err, "Google sign-in failed."), "warn"); } });
     const biometricLoginBtn = document.getElementById("biometricLoginBtn");
     if (biometricLoginBtn) biometricLoginBtn.addEventListener("click", async () => {
-      const btn = biometricLoginBtn; btn.disabled = true;
-      try { await signInWithPasskey(); }
-      catch (err) { setAuthStatus(passkeyError(err, uiText("Biometric login failed.", "Biometric login failed.")), "warn"); }
-      finally { btn.disabled = false; }
+      const btn = biometricLoginBtn;
+      if (passkeyController) { passkeyController.abort(); return; }
+      const original = btn.textContent;
+      const controller = new AbortController();
+      let timedOut = false;
+      passkeyController = controller;
+      const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 12000);
+      btn.textContent = uiText("Cancel karein", "Cancel");
+      btn.classList.add("active");
+      setBiometricStatus("Waiting for fingerprint / Face ID...");
+      try { await signInWithPasskey(controller.signal); }
+      catch (err) {
+        const msg = timedOut
+          ? uiText("Koi fingerprint / Face ID prompt nahi aaya. Pehle is device ko register karein, ya dobara try karein.", "No fingerprint / Face ID prompt appeared. Register this device first, or try again.")
+          : passkeyError(err, uiText("Biometric login failed.", "Biometric login failed."));
+        setBiometricStatus(msg, "warn");
+        setAuthStatus(msg, "warn");
+      } finally {
+        clearTimeout(timer);
+        if (passkeyController === controller) passkeyController = null;
+        btn.textContent = original;
+        btn.classList.remove("active");
+        btn.disabled = false;
+      }
     });
-    const enablePasskeyBtn = document.getElementById("enablePasskeyBtn");
-    if (enablePasskeyBtn) enablePasskeyBtn.addEventListener("click", registerPasskey);
+    document.querySelectorAll(".passkey-enable-btn").forEach((b) => b.addEventListener("click", registerPasskey));
     document.getElementById("phoneAuthBtn").addEventListener("click", () => { authTab("phone"); document.getElementById("phoneNumber").focus(); });
     document.getElementById("phoneNumber").addEventListener("input", () => {
       pendingPhone = null;
