@@ -48,6 +48,9 @@
             </button>
           </div>
         </div>
+        <div class="auth-divider"><span>or unlock this device</span></div>
+        <button class="btn ghost full biometric-btn" type="button" id="biometricLoginBtn">👆 Fingerprint / Face ID</button>
+        <p class="auth-hint" id="biometricHint" aria-live="polite"></p>
         <div class="auth-row">
           <button class="link-btn" type="button" id="forgotPasswordBtn">Forgot password?</button>
         </div>
@@ -157,6 +160,8 @@
             <span id="accountEmail">Signed in</span>
           </div>
           <button class="btn ghost full" id="changePasswordBtn" type="button">Change password</button>
+          <button class="btn ghost full biometric-btn" id="enablePasskeyBtn" type="button" hidden>👆 Enable fingerprint / Face ID</button>
+          <p class="account-hint" id="passkeyHint" hidden></p>
           <button class="btn ghost full" id="logoutBtn" type="button">Log out</button>
           <button class="btn danger-ghost full" id="deleteAccountBtn" type="button">Delete account</button>
         </div>

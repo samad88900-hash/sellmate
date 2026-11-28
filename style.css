@@ -289,6 +289,7 @@ html[data-theme="light"] .sidebar { background: var(--bg); }
 .btn.primary:hover { background: var(--accent); filter: brightness(.96); }
 .btn.ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
 .btn.ghost:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 .btn.oauth-btn {
   background: var(--oauth-bg); border-color: var(--oauth-border); color: var(--oauth-text);
   box-shadow: var(--oauth-shadow);
@@ -588,6 +589,15 @@ html[data-theme="light"] .sidebar { background: var(--bg); }
 .auth-note { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; }
 .auth-note a { color: var(--accent); text-decoration: none; }
 .auth-note a:hover { text-decoration: underline; }
+.biometric-btn { min-height: 42px; }
+.auth-hint, .account-hint {
+  margin: -2px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+.auth-hint[hidden], .account-hint[hidden], .biometric-btn[hidden] { display: none; }
 .account-card { display: grid; gap: 10px; }
 .account-meta strong { display: block; font-size: 13px; }
 .account-meta span { display: block; font-size: 11px; color: var(--muted); word-break: break-word; }
