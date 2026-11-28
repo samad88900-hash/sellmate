@@ -1,6 +1,6 @@
 # SellMate fingerprint / Face ID login
 
-SellMate login ko aapke phone ke unlock wale **fingerprint** ya **Face ID** se khola ja sakta hai.
+SellMate login ko aapke phone ke unlock wale **fingerprint** ya **Face ID** se khola ja sakta hai. Koi passkey picker nahi dikna chahiye.
 
 ## User flow
 
@@ -9,7 +9,13 @@ SellMate login ko aapke phone ke unlock wale **fingerprint** ya **Face ID** se k
 3. Phone ka wahi biometric prompt aayega jo screen unlock par aata hai.
 4. Agli baar login screen par **👆 Fingerprint / Face ID** tap karein — fingerprint/Face ID se andar aa jayein.
 
-The app forces the **platform authenticator** and **user verification required**, so it uses the device's own biometric unlock rather than a USB/security key.
+App saved credential ID ke saath `allowCredentials` bhejti hai, isliye browser ko choose nahi karna hota — direct device prompt khul jata hai. `authenticatorAttachment: "platform"` aur `userVerification: "required"` bhi force kiye hain, taaki sirf phone ka apna biometric use ho.
+
+## Purana registration wale users
+
+Agar aapne ye feature update se pehle enable kiya tha, to browser me saved credential ID nahi hogi. Is case me **More → Connections → Fingerprint / Face ID → Enable** dobara dabayein. App purani single registration ko replace karke nayi direct-biometric registration kar degi.
+
+Agar account par ek se zyada registrations hain, pehle Supabase dashboard me sirf ek rakhein.
 
 ## Technical note (developers)
 

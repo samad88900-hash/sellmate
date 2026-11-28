@@ -9,6 +9,7 @@
   const STORE = "sellmate.v2"; // legacy local key (not used for cloud mode)
   const GUEST_KEY = "sellmate.guest"; // tab-only demo workspace, never cloud
   const THEME_KEY = "sellmate-theme";
+  const BIOMETRIC_KEY = "sellmate.biometric.last"; // device credential for direct biometric prompt
   const APP_VIEWS = ["home", "products", "orders", "customers", "chat", "more"];
   const STATUSES = ["New", "Confirmed", "Packed", "Dispatched", "Delivered", "Returned", "Cancelled"];
   const PRE_DISPATCH = ["New", "Confirmed", "Packed"];
@@ -387,26 +388,34 @@
     "Waiting for fingerprint / Face ID...": "Fingerprint / Face ID ka intezaar kar rahe hain...",
     "Fingerprint / Face ID enabled on this device.": "Fingerprint / Face ID is device par enable ho gaya.",
     "Fingerprint / Face ID is not supported here. Open SellMate over HTTPS or localhost.": "Yahan fingerprint / Face ID support nahi hai. SellMate ko HTTPS ya localhost par kholein.",
-    "This app build does not include passkey support. Reload the page.": "Is app version me passkey support nahi hai. Page reload karein.",
+    "This app build does not include passkey support. Reload the page.": "Is app version me biometric support nahi hai. Page reload karein.",
     "Biometric login is not enabled for this Supabase project. Enable Passkeys in Authentication settings.": "Is Supabase project me biometric login enable nahi hai. Authentication settings me Passkeys on karein.",
     "This device is already registered. Use the biometric button to sign in.": "Ye device pehle se registered hai. Sign in ke liye biometric button use karein.",
-    "No passkey found on this device. Sign in first, then enable fingerprint / Face ID.": "Is device par koi passkey nahi mila. Pehle sign in karein, phir fingerprint / Face ID enable karein.",
+    "No passkey found on this device. Sign in first, then enable fingerprint / Face ID.": "Is device par fingerprint / Face ID registered nahi hai. Pehle sign in karein, phir enable karein.",
     "That biometric prompt expired. Tap the button again.": "Biometric prompt expire ho gaya. Button dobara dabayein.",
     "Biometric prompt was cancelled.": "Biometric prompt cancel ho gaya.",
-    "Could not register passkey.": "Passkey register nahi ho saka.",
+    "Could not register passkey.": "Fingerprint / Face ID enable nahi ho saka.",
     "Biometric login failed.": "Biometric login failed ho gaya.",
-    "Passkey is active on this account.": "Is account par passkey active hai.",
+    "Passkey is active on this account.": "Is device par fingerprint / Face ID active hai.",
     "Enable fingerprint / Face ID on this device for one-tap login.": "One-tap login ke liye is device par fingerprint / Face ID enable karein.",
-    "Use a passkey you registered earlier.": "Pehle register kiya hua passkey use karein.",
+    "Use a passkey you registered earlier.": "Is device ka saved fingerprint / Face ID use karein.",
     "Sign in first, then register this device for fingerprint / Face ID.": "Pehle sign in karein, phir is device ko fingerprint / Face ID ke liye register karein.",
-    "This domain is not allowed for passkeys. Add it in Supabase Passkeys settings.": "Ye domain passkeys ke liye allowed nahi hai. Supabase Passkeys settings me is origin ko add karein.",
+    "This domain is not allowed for passkeys. Add it in Supabase Passkeys settings.": "Ye domain biometric login ke liye allowed nahi hai. Supabase settings me is origin ko add karein.",
     "No fingerprint / Face ID prompt appeared. Register this device first, or try again.": "Koi fingerprint / Face ID prompt nahi aaya. Pehle is device ko register karein, ya dobara try karein.",
     "Is app version me biometric support nahi hai. Page reload karein.": "Is app version me biometric support nahi hai. Page reload karein.",
     "This app build does not include biometric support. Reload the page.": "Is app version me biometric support nahi hai. Page reload karein.",
     "Fingerprint / Face ID enable nahi ho saka.": "Fingerprint / Face ID enable nahi ho saka.",
     "Could not enable fingerprint / Face ID.": "Fingerprint / Face ID enable nahi ho saka.",
     "Fingerprint / Face ID is not registered on this device. Sign in first, then enable it.": "Is device par fingerprint / Face ID registered nahi hai. Pehle sign in karein, phir enable karein.",
+    "Purana registration hai. Direct fingerprint prompt ke liye dobara enable karein.": "Purana registration hai. Direct fingerprint prompt ke liye dobara enable karein.",
+    "Old registration found. Tap Enable again to use the direct fingerprint prompt.": "Purana registration hai. Direct fingerprint prompt ke liye dobara enable karein.",
+    "Zyada passkeys hain. Supabase me sirf ek rakhein, phir dobara enable karein.": "Zyada registrations hain. Supabase me sirf ek rakhein, phir dobara enable karein.",
+    "More than one passkey exists. Keep only one in Supabase, then enable again.": "Zyada registrations hain. Supabase me sirf ek rakhein, phir dobara enable karein.",
+    "Sign in first, then enable fingerprint / Face ID on this device.": "Pehle sign in karke is device par fingerprint / Face ID enable karein.",
     "Fingerprint / Face ID is active on this device.": "Fingerprint / Face ID is device par active hai.",
+    "Is device ka saved fingerprint / Face ID use karein.": "Is device ka saved fingerprint / Face ID use karein.",
+    "Use the fingerprint / Face ID saved on this device.": "Is device ka saved fingerprint / Face ID use karein.",
+    "This domain is not allowed for biometric login. Add it in Supabase settings.": "Ye domain biometric login ke liye allowed nahi hai. Supabase settings me is origin ko add karein.",
     "Cancel": "Cancel karein"
   };
 
@@ -850,11 +859,37 @@
       register: pick(sb.auth, "registerPasskey"),
       signIn: pick(sb.auth, "signInWithPasskey"),
       list: pick(api, "list"),
+      delete: pick(api, "delete"),
       startRegister: pick(api, "startRegistration"),
       finishRegister: pick(api, "verifyRegistration"),
       startSignIn: pick(api, "startAuthentication"),
       finishSignIn: pick(api, "verifyAuthentication")
     };
+  }
+
+  function saveDeviceBiometric(credentialId, userId, label) {
+    if (!credentialId) return;
+    try {
+      localStorage.setItem(BIOMETRIC_KEY, JSON.stringify({
+        credentialId, userId: userId || "", label: label || "", savedAt: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function readDeviceBiometric() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(BIOMETRIC_KEY) || "null");
+      return saved && saved.credentialId ? saved : null;
+    } catch (_) { return null; }
+  }
+
+  function clearDeviceBiometric() {
+    try { localStorage.removeItem(BIOMETRIC_KEY); } catch (_) {}
+  }
+
+  function currentBiometricCredential() {
+    const saved = readDeviceBiometric();
+    return saved ? saved.credentialId : null;
   }
 
   function base64UrlToBuffer(value) {
@@ -874,7 +909,7 @@
     return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  function platformPublicKey(options, mode) {
+  function platformPublicKey(options, mode, savedCredentialId) {
     const publicKey = Object.assign({}, options);
     publicKey.challenge = base64UrlToBuffer(options.challenge);
     if (mode === "create") {
@@ -888,7 +923,13 @@
         userVerification: "required"
       });
     } else {
-      if (Array.isArray(options.allowCredentials)) {
+      if (savedCredentialId) {
+        publicKey.allowCredentials = [{
+          id: base64UrlToBuffer(savedCredentialId),
+          type: "public-key",
+          transports: ["internal"]
+        }];
+      } else if (Array.isArray(options.allowCredentials)) {
         publicKey.allowCredentials = options.allowCredentials.map((c) => Object.assign({}, c, { id: base64UrlToBuffer(c.id) }));
       }
       publicKey.userVerification = "required";
@@ -943,7 +984,7 @@
       return uiText("Biometric prompt expire ho gaya. Button dobara dabayein.", "That biometric prompt expired. Tap the button again.");
     }
     if (/invalid[ _-]?domain|rp_id|relying party|invalid[ _-]?origin|origin.*not.*allow/i.test(raw)) {
-      return uiText("Ye domain passkeys ke liye allowed nahi hai. Supabase Passkeys settings me is origin ko add karein.", "This domain is not allowed for passkeys. Add it in Supabase Passkeys settings.");
+      return uiText("Ye domain biometric login ke liye allowed nahi hai. Supabase settings me is origin ko add karein.", "This domain is not allowed for biometric login. Add it in Supabase settings.");
     }
     if (/cancel|abort|notallowed/i.test(raw)) {
       return uiText("Biometric prompt cancel ho gaya.", "Biometric prompt was cancelled.");
@@ -964,16 +1005,27 @@
     if (methods.startSignIn && methods.finishSignIn) {
       const { data: start, error: startError } = await methods.startSignIn();
       if (startError) throw startError;
-      const credential = await navigator.credentials.get({
-        publicKey: platformPublicKey(start.options, "get"),
-        signal
-      });
+      const savedId = currentBiometricCredential();
+      let credential;
+      try {
+        credential = await navigator.credentials.get({
+          publicKey: platformPublicKey(start.options, "get", savedId),
+          signal
+        });
+      } catch (err) {
+        const raw = String((err && (err.name || err.message)) || err || "");
+        if (savedId && /notallowed|credential_not_found|invalidstateerror/i.test(raw)) clearDeviceBiometric();
+        throw err;
+      }
       if (!credential) throw new Error(uiText("Biometric prompt cancel ho gaya.", "Biometric prompt was cancelled."));
       const { error } = await methods.finishSignIn({
         challengeId: start.challenge_id,
         credential: serializeCredential(credential, "get")
       });
-      if (error) throw error;
+      if (error) {
+        if (savedId && /credential_not_found|not found|notallowed/i.test(String(error.message || error))) clearDeviceBiometric();
+        throw error;
+      }
     } else {
       const { error } = await methods.signIn({ options: { signal } });
       if (error) throw error;
@@ -1002,6 +1054,17 @@
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       if (methods.startRegister && methods.finishRegister) {
+        if (!currentBiometricCredential() && methods.list) {
+          const { data: existing, error: listError } = await methods.list();
+          if (listError) throw listError;
+          if (Array.isArray(existing) && existing.length > 1) {
+            throw new Error(uiText("Zyada registrations hain. Supabase me sirf ek rakhein, phir dobara enable karein.", "More than one passkey exists. Keep only one in Supabase, then enable again."));
+          }
+          if (Array.isArray(existing) && existing.length === 1 && methods.delete) {
+            const { error: deleteError } = await methods.delete({ passkeyId: existing[0].id });
+            if (deleteError) throw deleteError;
+          }
+        }
         const { data: start, error: startError } = await methods.startRegister();
         if (startError) throw startError;
         const credential = await navigator.credentials.create({
@@ -1014,6 +1077,11 @@
           credential: serializeCredential(credential, "create")
         });
         if (error) throw error;
+        saveDeviceBiometric(
+          credential.id,
+          currentUser && currentUser.id,
+          (currentUser && (currentUser.email || currentUser.phone)) || ""
+        );
       } else {
         const { error } = await methods.register({ options: { signal: controller.signal } });
         if (error) throw error;
@@ -1048,14 +1116,16 @@
       hints.forEach((el) => { el.hidden = true; });
     };
     const methods = passkeyMethods();
-    if (!methods.signIn || !methods.register || !passkeySupported()) {
+    const canRegister = !!(methods.register || (methods.startRegister && methods.finishRegister));
+    const canSignIn = !!(methods.signIn || (methods.startSignIn && methods.finishSignIn));
+    if (!canRegister || !canSignIn || !passkeySupported()) {
       hideAll();
       showLoginHint(uiText("Yahan fingerprint / Face ID support nahi hai. SellMate ko HTTPS ya localhost par kholein.", "Fingerprint / Face ID is not supported here. Open SellMate over HTTPS or localhost."), "warn");
       return;
     }
     if (!isCloudUser()) {
       hideAll();
-      showLoginHint(uiText("Pehle sign in karke is device par passkey register karein.", "Sign in first, then register this device for fingerprint / Face ID."));
+      showLoginHint(uiText("Pehle sign in karke is device par fingerprint / Face ID enable karein.", "Sign in first, then enable fingerprint / Face ID on this device."));
       return;
     }
     const platform = await platformAuthenticatorAvailable();
@@ -1066,10 +1136,16 @@
         count = Array.isArray(res && res.data) ? res.data.length : 0;
       } catch (_) {}
     }
-    enableBtns.forEach((b) => { b.hidden = count > 0; });
-    if (count > 0) {
+    const savedId = currentBiometricCredential();
+    enableBtns.forEach((b) => { b.hidden = count > 0 && !!savedId; });
+    if (count > 0 && savedId) {
       setHints(uiText("Fingerprint / Face ID is device par active hai.", "Fingerprint / Face ID is active on this device."), "ok");
-      showLoginHint(uiText("Pehle register kiya hua passkey use karein.", "Use a passkey you registered earlier."));
+      showLoginHint(uiText("Is device ka saved fingerprint / Face ID use karein.", "Use the fingerprint / Face ID saved on this device."));
+      return;
+    }
+    if (count > 0 && !savedId) {
+      setHints(uiText("Purana registration hai. Direct fingerprint prompt ke liye dobara enable karein.", "Old registration found. Tap Enable again to use the direct fingerprint prompt."), "warn");
+      showLoginHint(uiText("Purana registration hai. Direct fingerprint prompt ke liye dobara enable karein.", "Old registration found. Tap Enable again to use the direct fingerprint prompt."), "warn");
       return;
     }
     const setupMsg = uiText("Is device par fingerprint / Face ID setup nahi hai. Pehle screen lock / Face ID enable karein.", "No fingerprint / Face ID is set up on this device. Enable screen lock / Face ID first.");
@@ -1077,7 +1153,7 @@
       ? uiText("One-tap login ke liye is device par fingerprint / Face ID enable karein.", "Enable fingerprint / Face ID on this device for one-tap login.")
       : setupMsg, platform ? "" : "warn");
     showLoginHint(platform
-      ? uiText("Pehle sign in karke is device par passkey register karein.", "Sign in first, then register this device for fingerprint / Face ID.")
+      ? uiText("Pehle sign in karke is device par fingerprint / Face ID enable karein.", "Sign in first, then enable fingerprint / Face ID on this device.")
       : setupMsg, platform ? "" : "warn");
   }
 
