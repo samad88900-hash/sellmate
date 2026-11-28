@@ -912,6 +912,7 @@
   function platformPublicKey(options, mode, savedCredentialId) {
     const publicKey = Object.assign({}, options);
     publicKey.challenge = base64UrlToBuffer(options.challenge);
+    publicKey.hints = ["client-device"];
     if (mode === "create") {
       publicKey.user = Object.assign({}, options.user, { id: base64UrlToBuffer(options.user.id) });
       if (Array.isArray(options.excludeCredentials)) {
@@ -919,7 +920,8 @@
       }
       publicKey.authenticatorSelection = Object.assign({}, options.authenticatorSelection || {}, {
         authenticatorAttachment: "platform",
-        residentKey: "required",
+        residentKey: "discouraged",
+        requireResidentKey: false,
         userVerification: "required"
       });
     } else {

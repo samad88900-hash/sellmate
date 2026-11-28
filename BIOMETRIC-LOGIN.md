@@ -1,6 +1,6 @@
 # SellMate fingerprint / Face ID login
 
-SellMate login ko aapke phone ke unlock wale **fingerprint** ya **Face ID** se khola ja sakta hai. Koi passkey picker nahi dikna chahiye.
+SellMate login ko aapke phone ke unlock wale **fingerprint** ya **Face ID** se khola ja sakta hai.
 
 ## User flow
 
@@ -9,17 +9,28 @@ SellMate login ko aapke phone ke unlock wale **fingerprint** ya **Face ID** se k
 3. Phone ka wahi biometric prompt aayega jo screen unlock par aata hai.
 4. Agli baar login screen par **👆 Fingerprint / Face ID** tap karein — fingerprint/Face ID se andar aa jayein.
 
-App saved credential ID ke saath `allowCredentials` bhejti hai, isliye browser ko choose nahi karna hota — direct device prompt khul jata hai. `authenticatorAttachment: "platform"` aur `userVerification: "required"` bhi force kiye hain, taaki sirf phone ka apna biometric use ho.
+## Direct biometric prompt ke liye kiye gaye steps
+
+- `hints: ["client-device"]` — browser ko bataya jata hai ki sirf is device ka authenticator use karna hai.
+- `authenticatorAttachment: "platform"` — sirf phone ka inbuilt fingerprint/Face ID; security key ya QR flow nahi.
+- `residentKey: "discouraged"` + `requireResidentKey: false` — Android par **single-device credential** banegi, cloud passkey nahi. Isse passkey chooser ki jagah direct biometric sheet milti hai.
+- `userVerification: "required"` — biometric verify hona zaroori hai.
+- Saved credential ID ke saath `allowCredentials` bheja jata hai, taaki browser ko kisi passkey list me se choose na karna pade.
 
 ## Purana registration wale users
 
-Agar aapne ye feature update se pehle enable kiya tha, to browser me saved credential ID nahi hogi. Is case me **More → Connections → Fingerprint / Face ID → Enable** dobara dabayein. App purani single registration ko replace karke nayi direct-biometric registration kar degi.
+Agar aapne ye feature update se pehle enable kiya tha, to browser me saved credential ID nahi hogi aur credential multi-device passkey ban sakti hai. Is case me **More → Connections → Fingerprint / Face ID → Enable** dobara dabayein. App purani single registration ko replace karke nayi device-bound biometric registration kar degi.
 
 Agar account par ek se zyada registrations hain, pehle Supabase dashboard me sirf ek rakhein.
 
-## Technical note (developers)
+## Important platform note
 
-Browsers expose device biometrics through WebAuthn. Supabase Auth stores the resulting credential as a passkey and verifies the signature. Users never see or manage a “passkey” option; they only see the normal fingerprint/Face ID prompt.
+Web apps browser sandbox me chalte hain. Native bank apps Android `BiometricPrompt` ya iOS `LAContext` directly call karte hain — ye API web pages ko nahi milti. Web par standard sirf WebAuthn hai.
+
+- **Android + Chrome:** upar wale settings ke saath direct device biometric prompt milna chahiye.
+- **iPhone + Safari:** iOS platform WebAuthn credentials hamesha iCloud Keychain passkeys banati hain, chahe `residentKey` discouraged kyun na ho. Isliye Apple ka passkey sheet dikh sakta hai. Bank jaisa bilkul native Face ID sheet sirf native app (Capacitor/Cordova wrapper) se possible hai.
+
+Agar aapko exact bank-style UI iPhone par chahiye, to agla step native wrapper banana hoga —abat web-only version me ye browser limitation hai.
 
 ## One-time Supabase setup
 
