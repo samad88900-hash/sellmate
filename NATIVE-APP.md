@@ -56,14 +56,25 @@ Debug APK yahan banegi: `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## iOS app
 
-iOS build **macOS + Xcode** par hi hota hai. Windows se project files ban gayi hain, par compile nahi ho sakte.
+iOS build **macOS + Xcode** par hi hoti hai. Aapke paas HP PC hai to bhi koi masla nahi — repo me `.github/workflows/ios-ipa.yml` ek **free GitHub Actions macOS runner** par build karta hai.
 
+### PC se IPA banana
+1. GitHub par repo kholein → **Actions** tab.
+2. Left me **Build SellMate iOS IPA** workflow chunein.
+3. **Run workflow** dabayein → branch `main`.
+4. Run finish ho to artifact **SellMate-iOS-unsigned** download karein.
+5. IPA ko iPhone me Sideloadly/AltStore se free Apple ID par install karein (7 din baad re-sign karna padega).
+6. Pehli baar login karein; agli baar app khulte hi Face ID sheet aayegi.
+
+### Mac par directly
 1. Mac par repo kholein.
 2. `npm install` aur `npm run cap:sync`.
-3. `ios/App/App.xcworkspace` Xcode me kholein.
+3. `ios/App/App.xcodeproj` Xcode me kholein.
 4. Team / bundle ID `com.sellmate.app` set karein.
 5. `NSFaceIDUsageDescription` pehle se `Info.plist` me hai.
 6. Device par run karein; Face ID prompt aayega.
+
+TestFlight/App Store ke liye paid Apple Developer account chahiye. Free sideload ke liye upper wala workflow kaafi hai.
 
 ## Important
 
