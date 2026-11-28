@@ -401,6 +401,12 @@
     "Sign in first, then register this device for fingerprint / Face ID.": "Pehle sign in karein, phir is device ko fingerprint / Face ID ke liye register karein.",
     "This domain is not allowed for passkeys. Add it in Supabase Passkeys settings.": "Ye domain passkeys ke liye allowed nahi hai. Supabase Passkeys settings me is origin ko add karein.",
     "No fingerprint / Face ID prompt appeared. Register this device first, or try again.": "Koi fingerprint / Face ID prompt nahi aaya. Pehle is device ko register karein, ya dobara try karein.",
+    "Is app version me biometric support nahi hai. Page reload karein.": "Is app version me biometric support nahi hai. Page reload karein.",
+    "This app build does not include biometric support. Reload the page.": "Is app version me biometric support nahi hai. Page reload karein.",
+    "Fingerprint / Face ID enable nahi ho saka.": "Fingerprint / Face ID enable nahi ho saka.",
+    "Could not enable fingerprint / Face ID.": "Fingerprint / Face ID enable nahi ho saka.",
+    "Fingerprint / Face ID is not registered on this device. Sign in first, then enable it.": "Is device par fingerprint / Face ID registered nahi hai. Pehle sign in karein, phir enable karein.",
+    "Fingerprint / Face ID is active on this device.": "Fingerprint / Face ID is device par active hai.",
     "Cancel": "Cancel karein"
   };
 
@@ -837,12 +843,82 @@
   }
 
   function passkeyMethods() {
-    if (!sb || !sb.auth) return { register: null, signIn: null, list: null };
+    if (!sb || !sb.auth) return { register: null, signIn: null, list: null, startRegister: null, finishRegister: null, startSignIn: null, finishSignIn: null };
+    const api = sb.auth.passkey || {};
+    const pick = (obj, name) => typeof obj[name] === "function" ? obj[name].bind(obj) : null;
     return {
-      register: typeof sb.auth.registerPasskey === "function" ? sb.auth.registerPasskey.bind(sb.auth) : null,
-      signIn: typeof sb.auth.signInWithPasskey === "function" ? sb.auth.signInWithPasskey.bind(sb.auth) : null,
-      list: sb.auth.passkey && typeof sb.auth.passkey.list === "function" ? sb.auth.passkey.list.bind(sb.auth.passkey) : null
+      register: pick(sb.auth, "registerPasskey"),
+      signIn: pick(sb.auth, "signInWithPasskey"),
+      list: pick(api, "list"),
+      startRegister: pick(api, "startRegistration"),
+      finishRegister: pick(api, "verifyRegistration"),
+      startSignIn: pick(api, "startAuthentication"),
+      finishSignIn: pick(api, "verifyAuthentication")
     };
+  }
+
+  function base64UrlToBuffer(value) {
+    const base64 = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const binary = window.atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function bufferToBase64Url(buffer) {
+    if (!buffer) return null;
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function platformPublicKey(options, mode) {
+    const publicKey = Object.assign({}, options);
+    publicKey.challenge = base64UrlToBuffer(options.challenge);
+    if (mode === "create") {
+      publicKey.user = Object.assign({}, options.user, { id: base64UrlToBuffer(options.user.id) });
+      if (Array.isArray(options.excludeCredentials)) {
+        publicKey.excludeCredentials = options.excludeCredentials.map((c) => Object.assign({}, c, { id: base64UrlToBuffer(c.id) }));
+      }
+      publicKey.authenticatorSelection = Object.assign({}, options.authenticatorSelection || {}, {
+        authenticatorAttachment: "platform",
+        residentKey: "required",
+        userVerification: "required"
+      });
+    } else {
+      if (Array.isArray(options.allowCredentials)) {
+        publicKey.allowCredentials = options.allowCredentials.map((c) => Object.assign({}, c, { id: base64UrlToBuffer(c.id) }));
+      }
+      publicKey.userVerification = "required";
+    }
+    return publicKey;
+  }
+
+  function serializeCredential(credential, mode) {
+    const ext = credential.getClientExtensionResults ? credential.getClientExtensionResults() : {};
+    const common = {
+      id: credential.id,
+      rawId: credential.id,
+      type: "public-key",
+      clientExtensionResults: ext,
+      authenticatorAttachment: credential.authenticatorAttachment || undefined
+    };
+    if (mode === "create") {
+      common.response = {
+        attestationObject: bufferToBase64Url(credential.response.attestationObject),
+        clientDataJSON: bufferToBase64Url(credential.response.clientDataJSON)
+      };
+    } else {
+      common.response = {
+        authenticatorData: bufferToBase64Url(credential.response.authenticatorData),
+        clientDataJSON: bufferToBase64Url(credential.response.clientDataJSON),
+        signature: bufferToBase64Url(credential.response.signature),
+        userHandle: credential.response.userHandle ? bufferToBase64Url(credential.response.userHandle) : null
+      };
+    }
+    return common;
   }
 
   async function platformAuthenticatorAvailable() {
@@ -861,7 +937,7 @@
       return uiText("Ye device pehle se registered hai. Sign in ke liye biometric button use karein.", "This device is already registered. Use the biometric button to sign in.");
     }
     if (/credential_not_found|passkey.*not found/i.test(raw)) {
-      return uiText("Is device par koi passkey nahi mila. Pehle sign in karein, phir fingerprint / Face ID enable karein.", "No passkey found on this device. Sign in first, then enable fingerprint / Face ID.");
+      return uiText("Is device par fingerprint / Face ID registered nahi hai. Pehle sign in karein, phir enable karein.", "Fingerprint / Face ID is not registered on this device. Sign in first, then enable it.");
     }
     if (/challenge_expired/i.test(raw)) {
       return uiText("Biometric prompt expire ho gaya. Button dobara dabayein.", "That biometric prompt expired. Tap the button again.");
@@ -877,16 +953,31 @@
 
   async function signInWithPasskey(signal) {
     const methods = passkeyMethods();
-    if (!methods.signIn || !methods.register) {
-      throw new Error(uiText("Is app version me passkey support nahi hai. Page reload karein.", "This app build does not include passkey support. Reload the page."));
-    }
     if (!passkeySupported()) {
       throw new Error(uiText("Yahan fingerprint / Face ID support nahi hai. SellMate ko HTTPS ya localhost par kholein.", "Fingerprint / Face ID is not supported here. Open SellMate over HTTPS or localhost."));
     }
+    if (!methods.signIn && !(methods.startSignIn && methods.finishSignIn)) {
+      throw new Error(uiText("Is app version me biometric support nahi hai. Page reload karein.", "This app build does not include biometric support. Reload the page."));
+    }
     setAuthStatus("Waiting for fingerprint / Face ID...");
     setBiometricStatus("Waiting for fingerprint / Face ID...");
-    const { error } = await methods.signIn({ options: { signal } });
-    if (error) throw error;
+    if (methods.startSignIn && methods.finishSignIn) {
+      const { data: start, error: startError } = await methods.startSignIn();
+      if (startError) throw startError;
+      const credential = await navigator.credentials.get({
+        publicKey: platformPublicKey(start.options, "get"),
+        signal
+      });
+      if (!credential) throw new Error(uiText("Biometric prompt cancel ho gaya.", "Biometric prompt was cancelled."));
+      const { error } = await methods.finishSignIn({
+        challengeId: start.challenge_id,
+        credential: serializeCredential(credential, "get")
+      });
+      if (error) throw error;
+    } else {
+      const { error } = await methods.signIn({ options: { signal } });
+      if (error) throw error;
+    }
     setAuthStatus("");
     setBiometricStatus("");
   }
@@ -897,8 +988,8 @@
       return;
     }
     const methods = passkeyMethods();
-    if (!methods.register || !methods.signIn) {
-      toast(uiText("Is app version me passkey support nahi hai. Page reload karein.", "This app build does not include passkey support. Reload the page."), "warn");
+    if (!methods.register && !(methods.startRegister && methods.finishRegister)) {
+      toast(uiText("Is app version me biometric support nahi hai. Page reload karein.", "This app build does not include biometric support. Reload the page."), "warn");
       return;
     }
     if (!passkeySupported()) {
@@ -907,14 +998,32 @@
     }
     const btns = document.querySelectorAll(".passkey-enable-btn");
     btns.forEach((b) => { b.disabled = true; });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
     try {
-      const { data, error } = await methods.register();
-      if (error) throw error;
+      if (methods.startRegister && methods.finishRegister) {
+        const { data: start, error: startError } = await methods.startRegister();
+        if (startError) throw startError;
+        const credential = await navigator.credentials.create({
+          publicKey: platformPublicKey(start.options, "create"),
+          signal: controller.signal
+        });
+        if (!credential) throw new Error(uiText("Biometric prompt cancel ho gaya.", "Biometric prompt was cancelled."));
+        const { error } = await methods.finishRegister({
+          challengeId: start.challenge_id,
+          credential: serializeCredential(credential, "create")
+        });
+        if (error) throw error;
+      } else {
+        const { error } = await methods.register({ options: { signal: controller.signal } });
+        if (error) throw error;
+      }
       toast(uiText("Fingerprint / Face ID is device par enable ho gaya.", "Fingerprint / Face ID enabled on this device."), "ok");
       await refreshPasskeyState();
     } catch (err) {
-      toast(passkeyError(err, uiText("Passkey register nahi ho saka.", "Could not register passkey.")), "warn");
+      toast(passkeyError(err, uiText("Fingerprint / Face ID enable nahi ho saka.", "Could not enable fingerprint / Face ID.")), "warn");
     } finally {
+      clearTimeout(timer);
       btns.forEach((b) => { b.disabled = false; });
     }
   }
@@ -959,7 +1068,7 @@
     }
     enableBtns.forEach((b) => { b.hidden = count > 0; });
     if (count > 0) {
-      setHints(uiText("Is account par passkey active hai.", "Passkey is active on this account."), "ok");
+      setHints(uiText("Fingerprint / Face ID is device par active hai.", "Fingerprint / Face ID is active on this device."), "ok");
       showLoginHint(uiText("Pehle register kiya hua passkey use karein.", "Use a passkey you registered earlier."));
       return;
     }
