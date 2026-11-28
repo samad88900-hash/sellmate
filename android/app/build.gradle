@@ -44,6 +44,15 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
+// Capacitor 8 generates Java 21 source/target. Keep the app buildable with JDK 17,
+// which is enough for the Android Gradle Plugin and the web view wrapper.
+android {
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {

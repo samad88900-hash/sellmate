@@ -42,14 +42,17 @@ npm run cap:sync
 5. Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ### Command line se
-Java 17 + Android SDK (`platforms;android-36`, `build-tools;36.0.0`) chahiye:
+Java 17 + Android SDK (`platforms;android-36`, `build-tools;35.0.0`, `build-tools;36.0.0`) chahiye. `npm install` aur `npm run cap:sync` ke baad `tools/patch-android-java17.js` automatically plugin modules ko JDK 17 ke liye patch karta hai (Capacitor 8 default Java 21 maangta hai):
 
 ```powershell
 $env:ANDROID_HOME = "C:\path\to\Android\Sdk"
+npm install
 npm run cap:sync
 cd android
 .\gradlew assembleDebug
 ```
+
+Debug APK yahan banegi: `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## iOS app
 
