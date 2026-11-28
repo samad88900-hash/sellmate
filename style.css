@@ -600,6 +600,13 @@ html[data-theme="light"] .sidebar { background: var(--bg); }
 .auth-hint.warn, .account-hint.warn, .backup-meta.warn { color: var(--red); }
 .auth-hint.ok, .account-hint.ok, .backup-meta.ok { color: var(--accent); }
 .auth-hint[hidden], .account-hint[hidden], .biometric-btn[hidden], .backup-meta[hidden] { display: none; }
+.native-lock[hidden] { display: none; }
+.native-lock { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0%, #fffdf8 0%, #f2ede3 100%); }
+.native-lock-card { width: min(100%, 380px); display: grid; gap: 14px; justify-items: center; text-align: center; padding: 34px 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: 0 22px 60px rgba(37, 29, 17, .14); }
+.native-lock-icon { width: 68px; height: 68px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); font-size: 30px; }
+.native-lock-card h1 { margin: 0; font-size: 24px; }
+.native-lock-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.native-lock-card .btn { min-height: 46px; }
 .passkey-connection .btn { flex: 0 0 auto; }
 .account-card { display: grid; gap: 10px; }
 .account-meta strong { display: block; font-size: 13px; }

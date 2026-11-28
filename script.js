@@ -800,6 +800,9 @@
       const emailEl = document.getElementById("accountEmail");
       if (emailEl) emailEl.textContent = currentUser.email || currentUser.phone || "Signed in";
       showAppShell();
+      if (window.SellMateNative && window.SellMateNative.saveSession) {
+        window.SellMateNative.saveSession().catch(() => {});
+      }
       refreshPasskeyState();
       applySettings();
       renderProductOptions();
@@ -1201,6 +1204,9 @@
     await flushSave();
     await persistStateNow();
     await sb.auth.signOut();
+    if (window.SellMateNative && window.SellMateNative.clearSession) {
+      await window.SellMateNative.clearSession().catch(() => {});
+    }
     try { sessionStorage.removeItem(GUEST_KEY); } catch (_) {}
     guestMode = false;
     state = blank();

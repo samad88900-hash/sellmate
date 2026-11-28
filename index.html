@@ -17,6 +17,15 @@
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div class="native-lock" id="nativeLock" role="dialog" aria-modal="true" aria-labelledby="nativeLockTitle" hidden>
+    <div class="native-lock-card">
+      <div class="native-lock-icon" aria-hidden="true">🔒</div>
+      <h1 id="nativeLockTitle">SellMate</h1>
+      <p id="nativeLockMessage">Unlock SellMate with your fingerprint or Face ID</p>
+      <button class="btn primary full" id="nativeUnlockBtn" type="button">Unlock</button>
+      <button class="btn ghost full" id="nativePasswordBtn" type="button">Use password instead</button>
+    </div>
+  </div>
   <section class="auth-screen" id="authScreen" role="main" hidden>
     <div class="auth-card">
       <button class="lang-toggle auth-lang-toggle" type="button" data-lang-toggle aria-label="Switch language" title="Switch language">
@@ -602,6 +611,7 @@
   <div class="toast-area" id="toastArea" aria-live="polite"></div>
   <script src="lang.js"></script>
   <script src="supabase-config.js"></script>
+  <script src="native-auth.js"></script>
   <script src="script.js"></script>
   <script src="help-kb.js"></script>
   <script src="help-chat.js"></script>

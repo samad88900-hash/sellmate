@@ -1,0 +1,27 @@
+{
+  "name": "sellmate-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SellMate native wrapper with device fingerprint / Face ID login",
+  "scripts": {
+    "sync:web": "node tools/sync-web.js",
+    "build:native": "npm run sync:web && esbuild native-src/native-auth.js --bundle --format=iife --global-name=SellMateNativeBundle --outfile=native-auth.js && npm run sync:web",
+    "cap:add:android": "npm run build:native && cap add android",
+    "cap:add:ios": "npm run build:native && cap add ios",
+    "cap:sync": "npm run build:native && cap sync",
+    "android": "npm run cap:sync && cap open android",
+    "ios": "npm run cap:sync && cap open ios"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "esbuild": "^0.25.12",
+    "typescript": "^7.0.2"
+  }
+}
