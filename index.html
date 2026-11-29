@@ -17,15 +17,6 @@
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to main content</a>
-  <div class="native-lock" id="nativeLock" role="dialog" aria-modal="true" aria-labelledby="nativeLockTitle" hidden>
-    <div class="native-lock-card">
-      <div class="native-lock-icon" aria-hidden="true">🔒</div>
-      <h1 id="nativeLockTitle">SellMate</h1>
-      <p id="nativeLockMessage">Unlock SellMate with your fingerprint or Face ID</p>
-      <button class="btn primary full" id="nativeUnlockBtn" type="button">Unlock</button>
-      <button class="btn ghost full" id="nativePasswordBtn" type="button">Use password instead</button>
-    </div>
-  </div>
   <section class="auth-screen" id="authScreen" role="main" hidden>
     <div class="auth-card">
       <button class="lang-toggle auth-lang-toggle" type="button" data-lang-toggle aria-label="Switch language" title="Switch language">
@@ -57,9 +48,6 @@
             </button>
           </div>
         </div>
-        <div class="auth-divider"><span>or unlock this device</span></div>
-        <button class="btn ghost full biometric-btn" type="button" id="biometricLoginBtn">👆 Fingerprint / Face ID</button>
-        <p class="auth-hint" id="biometricHint" aria-live="polite"></p>
         <div class="auth-row">
           <button class="link-btn" type="button" id="forgotPasswordBtn">Forgot password?</button>
         </div>
@@ -169,8 +157,6 @@
             <span id="accountEmail">Signed in</span>
           </div>
           <button class="btn ghost full" id="changePasswordBtn" type="button">Change password</button>
-          <button class="btn ghost full biometric-btn passkey-enable-btn" id="enablePasskeyBtn" type="button" hidden>👆 Enable fingerprint / Face ID</button>
-          <p class="account-hint" id="passkeyHint" hidden></p>
           <button class="btn ghost full" id="logoutBtn" type="button">Log out</button>
           <button class="btn danger-ghost full" id="deleteAccountBtn" type="button">Delete account</button>
         </div>
@@ -476,8 +462,6 @@
                 <div class="connection"><div><strong>WhatsApp</strong><small>Opens wa.me with your draft. No automatic messages.</small></div><span class="status-tag">Ready</span></div>
                 <div class="connection"><div><strong>Instagram</strong><small>Copy a draft and paste it into a DM. Optional profile link.</small></div><span class="status-tag">Ready</span></div>
                 <div class="connection"><div><strong>AI replies</strong><small>Drafts are generated offline from your own data. No API key yet.</small></div><span class="status-tag">Offline</span></div>
-                <div class="connection passkey-connection"><div><strong>Fingerprint / Face ID</strong><small>One-tap login on this device. Register once, then use the login button.</small></div><button class="btn ghost mini-btn passkey-enable-btn" id="enablePasskeyMoreBtn" type="button" hidden>Enable</button></div>
-                <p class="backup-meta" id="passkeyMoreHint" hidden></p>
               </section>
             </div>
           </div>
@@ -611,7 +595,6 @@
   <div class="toast-area" id="toastArea" aria-live="polite"></div>
   <script src="lang.js"></script>
   <script src="supabase-config.js"></script>
-  <script src="native-auth.js"></script>
   <script src="script.js"></script>
   <script src="help-kb.js"></script>
   <script src="help-chat.js"></script>

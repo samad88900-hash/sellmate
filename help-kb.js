@@ -54,13 +54,6 @@
       view: "login"
     },
     {
-      id: "biometric",
-      keys: ["fingerprint", "face id", "biometric", "passkey", "thumb", "pwd dehydrate"],
-      q: "Fingerprint ya Face ID se login kaise karein?",
-      a: "Pehle email/password ya OTP se login karein, phir sidebar me 'Enable fingerprint / Face ID' dabayein. Agli baar login screen par '👆 Fingerprint / Face ID' dabakar device unlock karke andar aa jayein. Android par fingerprint aur iPhone par Face ID dono isi passkey system se chalte hain.",
-      view: "login"
-    },
-    {
       id: "shop-name",
       keys: ["shop name", "store name", "naam badal", "business name"],
       q: "Shop name kaise badalun?",
