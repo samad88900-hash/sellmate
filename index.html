@@ -12,12 +12,56 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>SellMate — Seller Workspace</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=75" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to main content</a>
   <section class="auth-screen" id="authScreen" role="main" hidden>
+    <div class="auth-showcase" aria-hidden="true">
+      <div class="showcase-grain"></div>
+      <div class="showcase-copy">
+        <p class="showcase-eyebrow">SellMate · Seller Workspace</p>
+        <h2>Every order.<br />One clear view.</h2>
+        <p>Orders, stock, payments and customer replies — all in one place, effortlessly simple.</p>
+        <div class="showcase-chips">
+          <span>Orders</span><span>Stock</span><span>Payments</span><span>Replies</span>
+        </div>
+      </div>
+      <div class="showcase-scene">
+        <canvas class="webgl-scene" id="webglHero" aria-hidden="true"></canvas>
+        <div class="scene-stage">
+          <div class="dash-card dash-main">
+            <div class="dash-top"><span>Today's pulse</span><span class="dash-badge">+42%</span></div>
+            <div class="dash-kpis">
+              <div><strong>128</strong><small>Orders</small></div>
+              <div><strong>21</strong><small>Pending</small></div>
+              <div><strong>Rs 84k</strong><small>Collected</small></div>
+            </div>
+            <div class="dash-bars">
+              <i style="--h:46%"></i><i style="--h:68%"></i><i style="--h:52%"></i>
+              <i style="--h:82%"></i><i style="--h:62%"></i><i style="--h:94%"></i>
+              <i style="--h:72%"></i><i style="--h:88%"></i>
+            </div>
+          </div>
+          <div class="dash-card dash-orders">
+            <div class="dash-title">Latest orders</div>
+            <div class="order-row"><span>#SM-1042</span><strong>Confirmed</strong></div>
+            <div class="order-row"><span>#SM-1041</span><strong>Packed</strong></div>
+            <div class="order-row"><span>#SM-1040</span><strong>New</strong></div>
+          </div>
+          <div class="dash-card dash-payment">
+            <div class="pay-line">
+              <span class="pay-check">✓</span>
+              <span><strong>Payment received</strong><small>Order #SM-1042 · Rs 3,200</small></span>
+            </div>
+          </div>
+          <div class="float-chip chip-order"><span class="chip-dot"></span>12 new orders</div>
+          <div class="float-chip chip-payment"><span class="chip-dot"></span>Payment cleared</div>
+          <div class="float-chip chip-stock"><span class="chip-dot"></span>Stock low · 3 items</div>
+        </div>
+      </div>
+    </div>
     <div class="auth-card">
       <button class="lang-toggle auth-lang-toggle" type="button" data-lang-toggle aria-label="Switch language" title="Switch language">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3z"/></svg>
@@ -595,6 +639,8 @@
   <div class="toast-area" id="toastArea" aria-live="polite"></div>
   <script src="lang.js"></script>
   <script src="supabase-config.js"></script>
+  <script src="three.min.js"></script>
+  <script src="webgl-hero.js?v=75"></script>
   <script src="script.js"></script>
   <script src="help-kb.js"></script>
   <script src="help-chat.js"></script>
