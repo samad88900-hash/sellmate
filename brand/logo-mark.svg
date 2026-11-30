@@ -1,7 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="SellMate mark">
   <title>SellMate mark</title>
+  <defs>
+    <linearGradient id="markEm" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#16241e"/>
+      <stop offset="0.5" stop-color="#0f1814"/>
+      <stop offset="1" stop-color="#0b100e"/>
+    </linearGradient>
+    <radialGradient id="markGlow" cx="0.18" cy="0.06" r="0.85">
+      <stop offset="0" stop-color="#146b52" stop-opacity="0.5"/>
+      <stop offset="0.55" stop-color="#146b52" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
 
-  <rect x="6" y="6" width="148" height="148" rx="42" fill="#146B52"/>
+  <rect x="6" y="6" width="148" height="148" rx="42" fill="url(#markEm)"/>
+  <rect x="6" y="6" width="148" height="148" rx="42" fill="url(#markGlow)"/>
   <circle cx="132" cy="28" r="6" fill="#D8B878"/>
 
   <text x="80" y="104" text-anchor="middle"

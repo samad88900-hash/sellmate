@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SellMate — Mobile Preview</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #e9e4d8; font-family: Segoe UI, Arial, sans-serif; }
+    .stage { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .phone {
+      width: 390px; height: 844px;
+      border-radius: 44px; padding: 12px;
+      background: #111713;
+      box-shadow: 0 30px 70px rgba(15, 24, 20, .35), inset 0 0 0 1px rgba(216,184,120,.25);
+    }
+    .screen { width: 100%; height: 100%; border: 0; border-radius: 34px; overflow: hidden; background: #fbf8f1; display: block; }
+    .label { text-align: center; margin-top: 14px; color: #4a534d; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div>
+      <div class="phone"><iframe class="screen" src="http://127.0.0.1:4173/?v111=1&frame=1" title="SellMate mobile preview"></iframe></div>
+      <p class="label">SellMate · 390 × 844</p>
+    </div>
+  </div>
+</body>
+</html>
