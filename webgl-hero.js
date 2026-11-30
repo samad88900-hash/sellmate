@@ -3,7 +3,11 @@
 
   const host = document.querySelector(".showcase-scene");
   const canvas = document.getElementById("webglHero");
-  if (!host || !canvas || !window.THREE) return;
+  if (!host) return;
+  if (!canvas || !window.THREE) {
+    host.classList.add("no-webgl");
+    return;
+  }
 
   const T = window.THREE;
   const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -12,6 +16,7 @@
   try {
     renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: "default" });
   } catch (_) {
+    host.classList.add("no-webgl");
     return;
   }
   /* Cap resolution: high DPR + AA was the main source of scroll/input jank. */
@@ -506,11 +511,15 @@
   resize();
   if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
   else window.addEventListener("resize", resize);
-  host.classList.add("webgl-active");
+  /* Let the loading glow paint once, then crossfade the live scene in. */
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { host.classList.add("webgl-active"); });
+  });
 
   canvas.addEventListener("webglcontextlost", function (event) {
     event.preventDefault();
     host.classList.remove("webgl-active");
+    host.classList.add("no-webgl");
   });
 
   if (!reduce) {

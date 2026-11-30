@@ -1,22 +1,22 @@
 /* SellMate service worker — offline cache for the app shell. */
-const CACHE = "sellmate-v111";
+const CACHE = "sellmate-v112";
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=111",
-  "./script.js?v=111",
+  "./style.css?v=112",
+  "./script.js?v=112",
   "./lang.js",
-  "./help-kb.js?v=111",
-  "./help-chat.js?v=111",
+  "./help-kb.js?v=112",
+  "./help-chat.js?v=112",
   "./supabase-config.js",
   "./three.min.js",
-  "./webgl-hero.js?v=111",
+  "./webgl-hero.js?v=112",
   "./privacy.html",
   "./terms.html",
   "./manifest.webmanifest",
-  "./icons/icon-192.png?v=111",
-  "./icons/icon-512.png?v=111"
+  "./icons/icon-192.png?v=112",
+  "./icons/icon-512.png?v=112"
 ];
 
 self.addEventListener("install", (event) => {

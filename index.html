@@ -9,9 +9,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=111" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png?v=111" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=112" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=112" />
   <title>SellMate — Seller Workspace</title>
+  <link rel="preload" as="script" href="three.min.js" fetchpriority="high" />
+  <link rel="preload" as="script" href="webgl-hero.js?v=112" />
   <script>
     if ("serviceWorker" in navigator) {
       try {
@@ -27,7 +29,7 @@
       } catch (_) {}
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=111" />
+  <link rel="stylesheet" href="style.css?v=112" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body class="auth-active">
@@ -86,7 +88,7 @@
         <span data-lang-code>UR</span>
       </button>
       <div class="auth-brand">
-        <img class="brand-mark brand-icon" src="icons/icon-192.png?v=111" alt="" width="48" height="48" decoding="async" />
+        <img class="brand-mark brand-icon" src="icons/icon-192.png?v=112" alt="" width="48" height="48" decoding="async" />
         <div>
           <h1 class="auth-logo"><span class="logo-cap">S</span>ELL<span class="auth-mate"><span class="logo-cap">M</span>ATE</span></h1>
           <p>Sign in to your shop workspace</p>
@@ -201,7 +203,7 @@
   <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="brand">
-        <img class="brand-mark brand-icon" src="icons/icon-192.png?v=111" alt="SellMate" width="40" height="40" decoding="async" />
+        <img class="brand-mark brand-icon" src="icons/icon-192.png?v=112" alt="SellMate" width="40" height="40" decoding="async" />
         <div class="brand-copy"><strong>SellMate</strong><span>Seller workspace</span></div>
       </div>
       <nav class="side-nav">
@@ -700,9 +702,9 @@
   <script src="lang.js"></script>
   <script src="supabase-config.js"></script>
   <script src="three.min.js"></script>
-  <script src="webgl-hero.js?v=111"></script>
-  <script src="script.js?v=111"></script>
-  <script src="help-kb.js?v=111"></script>
-  <script src="help-chat.js?v=111"></script>
+  <script src="webgl-hero.js?v=112"></script>
+  <script src="script.js?v=112"></script>
+  <script src="help-kb.js?v=112"></script>
+  <script src="help-chat.js?v=112"></script>
 </body>
 </html>
