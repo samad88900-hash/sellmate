@@ -9,6 +9,11 @@
   const LANG = window.SellMateLang || null;
   const FALLBACK_BRIDGE = window.SellMateHelp || {};
   const SUPPORT_EMAIL = "samad88900@gmail.com";
+  const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3v-6.2A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 15h5"/></svg>';
+  const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 16-8-6 16-2.5-6L4 12z"/></svg>';
+  const ICON_THUMB_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v10H4V10h3z"/><path d="M7 10l4-7c1.4 0 2.3 1 2 2.4L12.4 9H19c1.2 0 2 1 1.8 2.1l-1.3 7A2 2 0 0 1 17.5 20H7"/></svg>';
+  const ICON_THUMB_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14V4H4v10h3z"/><path d="M7 14l4 7c1.4 0 2.3-1 2-2.4L12.4 15H19c1.2 0 2-1 1.8-2.1l-1.3-7A2 2 0 0 0 17.5 4H7"/></svg>';
 
   let KB = UR_KB;
   let CHIPS = UR_CHIPS;
@@ -274,13 +279,13 @@
       yes.className = "help-feedback-btn";
       yes.setAttribute("data-help-yes", "");
       yes.setAttribute("aria-label", tr("Madadgar", "Helpful"));
-      yes.textContent = "👍";
+      yes.innerHTML = ICON_THUMB_UP;
       const no = document.createElement("button");
       no.type = "button";
       no.className = "help-feedback-btn";
       no.setAttribute("data-help-no", "");
       no.setAttribute("aria-label", tr("Madad nahi mili", "Not helpful"));
-      no.textContent = "👎";
+      no.innerHTML = ICON_THUMB_DOWN;
       yes.addEventListener("click", () => {
         feedback.textContent = tr("Shukriya, aapki raay mil gayi.", "Thanks for the feedback!");
       });
@@ -484,7 +489,7 @@
     open = next;
     panel.hidden = !open;
     fab.setAttribute("aria-expanded", String(open));
-    fab.textContent = open ? "×" : "💬";
+    fab.innerHTML = open ? ICON_CLOSE : ICON_CHAT;
     if (open) {
       if (!greeted) {
         greeted = true;
@@ -497,11 +502,22 @@
     }
   }
 
+  /* The assistant is workspace-only. Hide/close it whenever the login screen is active. */
+  function syncVisibility() {
+    if (!fab || !panel) return;
+    const authActive = document.body.classList.contains("auth-active");
+    fab.hidden = authActive;
+    if (authActive) {
+      if (open) setOpen(false);
+      panel.hidden = true;
+    }
+  }
+
   function build() {
     fab = document.createElement("button");
     fab.type = "button";
     fab.className = "help-fab";
-    fab.textContent = "💬";
+    fab.innerHTML = ICON_CHAT;
     fab.setAttribute("aria-label", tr("SellMate help kholein", "Open SellMate help"));
     fab.setAttribute("aria-expanded", "false");
 
@@ -513,13 +529,17 @@
     panel.setAttribute("aria-label", tr("SellMate madadgar", "SellMate help assistant"));
     panel.innerHTML = `
       <header class="help-head">
-        <div><strong class="help-title">SellMate Assistant</strong><small class="help-subtitle">Free help · offline</small></div>
-        <button type="button" class="help-close" aria-label="Close help">×</button>
+        <span class="help-head-spacer" aria-hidden="true"></span>
+        <div class="help-brand">
+          <span class="help-brand-icon" aria-hidden="true">${ICON_CHAT}</span>
+          <div class="help-head-text"><strong class="help-title">SellMate Assistant</strong><small class="help-subtitle">Free help · offline</small></div>
+        </div>
+        <button type="button" class="help-close" aria-label="Close help">${ICON_CLOSE}</button>
       </header>
       <div class="help-log" aria-live="polite"></div>
       <form class="help-form">
         <input type="text" placeholder="${esc(tr("Apna sawal likho…", "Ask your question…"))}" aria-label="${esc(tr("Apna sawal likho", "Ask a question"))}" autocomplete="off" />
-        <button type="submit" aria-label="${esc(tr("Sawal bhejein", "Send"))}">➤</button>
+        <button type="submit" aria-label="${esc(tr("Sawal bhejein", "Send"))}">${ICON_SEND}</button>
       </form>`;
 
     log = panel.querySelector(".help-log");
@@ -539,8 +559,14 @@
       if (event.key === "Escape" && open) setOpen(false, { restoreFocus: true });
     });
 
+    fab.hidden = true;
     document.body.appendChild(fab);
     document.body.appendChild(panel);
+    if (typeof MutationObserver === "function") {
+      const observer = new MutationObserver(syncVisibility);
+      observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    }
+    syncVisibility();
     applyLanguage();
   }
 

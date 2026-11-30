@@ -9,7 +9,7 @@
   const STORE = "sellmate.v2"; // legacy local key (not used for cloud mode)
   const GUEST_KEY = "sellmate.guest"; // tab-only demo workspace, never cloud
   const THEME_KEY = "sellmate-theme";
-  const APP_VIEWS = ["home", "products", "orders", "customers", "chat", "more"];
+  const APP_VIEWS = ["home", "products", "orders", "customers", "chat", "more", "settings"];
   const STATUSES = ["New", "Confirmed", "Packed", "Dispatched", "Delivered", "Returned", "Cancelled"];
   const PRE_DISPATCH = ["New", "Confirmed", "Packed"];
   const STOCK_CONSUMING = ["Dispatched", "Delivered"];
@@ -21,6 +21,11 @@
     reminder: "Payment reminder", dispatch: "Dispatch update",
     delivered: "Delivered thanks", followup: "Follow-up"
   };
+
+  const ICON_CHECK = '<svg class="mini-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>';
+  const ICON_WARN = '<svg class="mini-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>';
+  const ICON_CLOSE = '<svg class="mini-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const ICON_ARROW = '<svg class="arr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 
   const blank = () => ({
     products: [],
@@ -43,6 +48,7 @@
   let recoveryNeedsOld = false;
   let suppressAuthHandling = false;
   let pendingPhone = null;
+  let pendingProfilePhone = null;
   let cloudReady = false;
   let lastAuthUserId = null;
   let workspaceLoaded = false;
@@ -63,6 +69,14 @@
     const msg = String((error && error.message) || error || "");
     if (!msg || /Cannot read properties|undefined|null|Invalid attempt|not a function/i.test(msg)) return fallback;
     return msg;
+  }
+  /* Keep typing smooth: list searches re-render after a short pause instead of every keystroke. */
+  function debounce(fn, wait) {
+    let timer = null;
+    return function () {
+      clearTimeout(timer);
+      timer = setTimeout(fn, wait);
+    };
   }
   function clearDraft() {
     currentDraft = "";
@@ -86,10 +100,62 @@
   let activeSupplierId = null;
   let editingSupplier = null;
   let selectedFollowups = new Set();
+  const ROW_PAGE = 100;
+  const listLimits = { products: ROW_PAGE, orders: ROW_PAGE, customers: ROW_PAGE, threads: ROW_PAGE, expenses: ROW_PAGE, suppliers: ROW_PAGE, priceProducts: ROW_PAGE, followups: ROW_PAGE };
+  let orderIndex = null;
 
 /* ---------- Small helpers ---------- */
+  function invalidateStateIndexes() {
+    orderIndex = null;
+  }
+
+  function resetListLimits() {
+    Object.keys(listLimits).forEach((key) => { listLimits[key] = ROW_PAGE; });
+    invalidateStateIndexes();
+  }
+
+  function ensureStateIndexes() {
+    if (orderIndex) return orderIndex;
+    const byId = new Map();
+    const byCustomer = new Map();
+    const byPhone = new Map();
+    const reserved = new Map();
+    state.orders.forEach((o) => {
+      if (o.id) {
+        if (!byId.has(o.id)) byId.set(o.id, []);
+        byId.get(o.id).push(o);
+      }
+      if (o.customerId != null) {
+        if (!byCustomer.has(o.customerId)) byCustomer.set(o.customerId, []);
+        byCustomer.get(o.customerId).push(o);
+      }
+      const phone = cleanPhone(o.phone);
+      if (phone) {
+        if (!byPhone.has(phone)) byPhone.set(phone, []);
+        byPhone.get(phone).push(o);
+      }
+      if (PRE_DISPATCH.includes(o.status) && !o.cancelled) {
+        (o.items || []).forEach((i) => {
+          if (i.productId) reserved.set(i.productId, (reserved.get(i.productId) || 0) + num(i.qty));
+        });
+      }
+    });
+    orderIndex = { byId, byCustomer, byPhone, reserved };
+    return orderIndex;
+  }
+
   function uid() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function paged(items, key) {
+    const limit = listLimits[key] || ROW_PAGE;
+    return { shown: items.slice(0, limit), more: items.length > limit, remaining: items.length - limit };
+  }
+
+  function moreButton(key, remaining) {
+    const next = Math.min(ROW_PAGE, remaining);
+    return `<button class="btn ghost show-more" type="button" data-show-more="${key}">Show ${next} more (${remaining} left)</button>`;
   }
 
   function num(value, fallback) {
@@ -107,8 +173,14 @@
     return "PKR " + num(value).toLocaleString();
   }
 
+  /* WhatsApp needs an international number. Accept local PK formats too:
+     03001234567 / 3001234567 / +92 300 1234567 / 00923001234567 all become 923001234567. */
   function cleanPhone(value) {
-    return String(value || "").replace(/\D/g, "");
+    const raw = String(value || "").replace(/\D/g, "");
+    if (!raw) return "";
+    if (/^00\d+/.test(raw)) return raw.slice(2);
+    if (/^0?3\d{9}$/.test(raw)) return "92" + raw.replace(/^0/, "");
+    return raw;
   }
 
   function validPhone(value) {
@@ -154,6 +226,7 @@
   }
 
   function resetWorkspacePointers() {
+    resetListLimits();
     editingProduct = editingOrder = editingCustomer = null;
     editingSupplier = null;
     activePhone = null;
@@ -414,7 +487,7 @@
     const area = document.getElementById("toastArea");
     const el = document.createElement("div");
     el.className = "toast " + (type || "ok");
-    el.innerHTML = "<span>" + (type === "warn" ? "⚠" : "✓") + "</span><span>" + esc(localizeMessage(message)) + "</span>";
+    el.innerHTML = "<span>" + (type === "warn" ? ICON_WARN : ICON_CHECK) + "</span><span>" + esc(localizeMessage(message)) + "</span>";
     area.appendChild(el);
     setTimeout(() => {
       el.style.opacity = "0";
@@ -444,8 +517,13 @@
   }
 
   function openWhatsAppTo(phone, text) {
-    const clean = cleanPhone(phone);
-    window.open("https://wa.me/" + (clean ? clean : "") + "?text=" + encodeURIComponent(text || "Hello!"), "_blank", "noopener");
+    const number = cleanPhone(phone);
+    if (!number) {
+      toast("Add a valid WhatsApp number first.", "warn");
+      return;
+    }
+    const win = window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(text || "Hello!"), "_blank", "noopener");
+    if (!win) toast("Allow pop-ups to open WhatsApp.", "warn");
   }
 
   /* ---------- Cloud (Supabase) ---------- */
@@ -591,11 +669,13 @@
 
   function showAuthScreen() {
     closeSidebar();
+    document.body.classList.add("auth-active");
     document.getElementById("authScreen").hidden = false;
     document.getElementById("appShell").hidden = true;
   }
 
   function showAppShell() {
+    document.body.classList.remove("auth-active");
     document.getElementById("authScreen").hidden = true;
     document.getElementById("appShell").hidden = false;
   }
@@ -662,6 +742,7 @@
     const { data, error } = await sb.from("workspaces").select("data").eq("user_id", user.id).maybeSingle();
     if (error) throw error;
     if (data && data.data && Object.keys(data.data).length) {
+      resetListLimits();
       state = normalizeState(data.data);
       return;
     }
@@ -690,6 +771,7 @@
   }
 
   function save() {
+    invalidateStateIndexes();
     if (guestMode) {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
@@ -890,8 +972,8 @@ grant execute on function public.delete_account() to authenticated;`;
     box.innerHTML = `<div class="setup-card">
       <h3>One-time owner setup</h3>
       <p>${english
-        ? "This is for the app owner only. Run this SQL <strong>once</strong> in <strong>Supabase → SQL Editor → New query → Run</strong>. After that, no user will see this screen — they only tap the button."
-        : "Ye sirf app owner ke liye hai. <strong>Ek dafa</strong> ye SQL <strong>Supabase → SQL Editor → New query → Run</strong> kar do. Uske baad kisi bhi user ko ye screen nahi dikhegi — sab sirf button dabayenge."}</p>
+        ? "This is for the app owner only. Run this SQL <strong>once</strong> in <strong>Supabase / SQL Editor / New query / Run</strong>. After that, no user will see this screen — they only tap the button."
+        : "Ye sirf app owner ke liye hai. <strong>Ek dafa</strong> ye SQL <strong>Supabase / SQL Editor / New query / Run</strong> kar do. Uske baad kisi bhi user ko ye screen nahi dikhegi — sab sirf button dabayenge."}</p>
       <textarea readonly spellcheck="false">${esc(DELETE_ACCOUNT_SQL)}</textarea>
       <div class="row-actions">
         <button class="btn primary" type="button" data-copy-setup>Copy SQL</button>
@@ -995,6 +1077,32 @@ grant execute on function public.delete_account() to authenticated;`;
     if (error) throw error;
   }
 
+  async function requestPhoneChange() {
+    if (guestMode || !currentUser || !sb) { toast("Sign in to change your number.", "warn"); return; }
+    const phone = normalizePhone(document.getElementById("profilePhone").value);
+    if (!phone) { toast("Enter a valid number with country code.", "warn"); return; }
+    const { error } = await sb.auth.updateUser({ phone });
+    if (error) throw error;
+    pendingProfilePhone = phone;
+    const otpBox = document.getElementById("phoneOtpBox"); if (otpBox) otpBox.hidden = false;
+    toast("Code sent to " + phone + ". Enter it to confirm.");
+  }
+
+  async function verifyPhoneChange() {
+    if (!pendingProfilePhone) { toast("Request a verification code first.", "warn"); return; }
+    const token = document.getElementById("phoneOtpInput").value.trim();
+    if (!/^\d{6}$/.test(token)) { toast("Enter the 6-digit code.", "warn"); return; }
+    let { error } = await sb.auth.verifyOtp({ phone: pendingProfilePhone, token, type: "phone_change" });
+    if (error) ({ error } = await sb.auth.verifyOtp({ phone: pendingProfilePhone, token, type: "sms" }));
+    if (error) throw error;
+    const updatedPhone = pendingProfilePhone;
+    pendingProfilePhone = null;
+    const otpBox = document.getElementById("phoneOtpBox"); if (otpBox) otpBox.hidden = true;
+    const otpInput = document.getElementById("phoneOtpInput"); if (otpInput) otpInput.value = "";
+    const currentEl = document.getElementById("profilePhoneCurrent"); if (currentEl) currentEl.textContent = updatedPhone;
+    toast("Number updated.");
+  }
+
   async function initCloud() {
     const cfg = supabaseConfig();
     if (!cfg) {
@@ -1088,15 +1196,23 @@ grant execute on function public.delete_account() to authenticated;`;
   }
 
   function customerBalance(customer) {
-    const fromOrders = state.orders
-      .filter((o) => o.customerId === customer.id && !o.cancelled && !o.returned)
+    const index = ensureStateIndexes();
+    const fromOrders = (index.byCustomer.get(customer.id) || [])
+      .filter((o) => !o.cancelled && !o.returned)
       .reduce((sum, o) => sum + orderBalance(o), 0);
     const unallocated = (customer.payments || []).reduce((sum, p) => sum + num(p.amount), 0);
     return fromOrders - unallocated;
   }
 
   function customerOrders(customer) {
-    return state.orders.filter((o) => o.customerId === customer.id || cleanPhone(o.phone) === cleanPhone(customer.phone));
+    const index = ensureStateIndexes();
+    const seen = new Set();
+    const orders = [...(index.byCustomer.get(customer.id) || []), ...(index.byPhone.get(cleanPhone(customer.phone)) || [])];
+    return orders.filter((o) => {
+      if (seen.has(o.id)) return false;
+      seen.add(o.id);
+      return true;
+    });
   }
 
   function followupOrders() {
@@ -1126,7 +1242,7 @@ grant execute on function public.delete_account() to authenticated;`;
   function supplierStatement(supplier) {
     const lines = ["*" + (state.settings.shopName || "My Shop") + " — Supplier Statement*", "Supplier: " + supplier.name + (supplier.phone ? " · " + supplier.phone : ""), ""];
     supplierEvents(supplier).forEach((e) => {
-      lines.push(shortDate(e.date) + "  " + (e.kind === "bill" ? "Bill " : "Paid ") + e.title + "  " + money(Math.abs(e.amount)) + "  →  " + money(e.balance));
+      lines.push(shortDate(e.date) + "  " + (e.kind === "bill" ? "Bill " : "Paid ") + e.title + "  " + money(Math.abs(e.amount)) + "  |  " + money(e.balance));
     });
     if (!(supplier.bills || []).length && !(supplier.payments || []).length) lines.push("No entries yet.");
     const balance = supplierBalance(supplier);
@@ -1135,9 +1251,7 @@ grant execute on function public.delete_account() to authenticated;`;
   }
 
   function reservedFor(productId) {
-    return state.orders
-      .filter((o) => PRE_DISPATCH.includes(o.status) && !o.cancelled)
-      .reduce((sum, o) => sum + (o.items || []).filter((i) => i.productId === productId).reduce((s, i) => s + num(i.qty), 0), 0);
+    return ensureStateIndexes().reserved.get(productId) || 0;
   }
 
   function availability(product) {
@@ -1154,9 +1268,13 @@ grant execute on function public.delete_account() to authenticated;`;
   }
 
   function reservedExcluding(productId, orderId) {
-    return state.orders
-      .filter((o) => o.id !== orderId && PRE_DISPATCH.includes(o.status) && !o.cancelled)
-      .reduce((sum, o) => sum + (o.items || []).filter((i) => i.productId === productId).reduce((s, i) => s + num(i.qty), 0), 0);
+    const index = ensureStateIndexes();
+    let total = index.reserved.get(productId) || 0;
+    const current = (index.byId.get(orderId) || [])[0];
+    if (current && PRE_DISPATCH.includes(current.status) && !current.cancelled) {
+      total -= (current.items || []).filter((i) => i.productId === productId).reduce((s, i) => s + num(i.qty), 0);
+    }
+    return Math.max(0, total);
   }
 
   function canConsumeProduct(productId, qty, orderId) {
@@ -1339,7 +1457,7 @@ grant execute on function public.delete_account() to authenticated;`;
       list.id = "productOptions";
       document.getElementById("itemRows").appendChild(list);
     }
-    list.innerHTML = state.products
+    list.innerHTML = state.products.slice(0, 200)
       .map((p) => `<option value="${esc(p.name)}"></option>`).join("");
   }
 
@@ -1353,7 +1471,8 @@ grant execute on function public.delete_account() to authenticated;`;
       list.innerHTML = '<div class="empty-state">' + (query ? "No products match that search." : "No products yet. Add your first one on the left.") + '</div>';
       return;
     }
-    list.innerHTML = items.map((p) => {
+    const page = paged(items, "products");
+    list.innerHTML = page.shown.map((p) => {
       const available = availability(p);
       return `
         <div class="row">
@@ -1373,7 +1492,7 @@ grant execute on function public.delete_account() to authenticated;`;
           </div>
         </div>
       `;
-    }).join("");
+    }).join("") + (page.more ? moreButton("products", page.remaining) : "");
   }
 
   /* ---------- Order form items ---------- */
@@ -1386,7 +1505,7 @@ grant execute on function public.delete_account() to authenticated;`;
       <label class="field">Qty<input class="i-qty" type="number" min="1" step="1" value="${item ? num(item.qty, 1) : 1}" /></label>
       <label class="field">Price<input class="i-price" type="number" min="0" step="1" value="${item ? num(item.price) : ""}" placeholder="0" /></label>
       <label class="field">Cost<input class="i-cost" type="number" min="0" step="1" value="${item ? num(item.cost) : ""}" placeholder="0" /></label>
-      <button type="button" class="btn danger-ghost i-remove" aria-label="Remove item">×</button>
+      <button type="button" class="btn danger-ghost i-remove" aria-label="Remove item">${ICON_CLOSE}</button>
     `;
     rows.appendChild(wrap);
     const list = document.getElementById("productOptions");
@@ -1451,7 +1570,7 @@ grant execute on function public.delete_account() to authenticated;`;
     const from = document.getElementById("orderFrom").value;
     const to = document.getElementById("orderTo").value;
     const list = document.getElementById("orderList");
-    document.getElementById("customerOptions").innerHTML = state.customers.map((c) => `<option value="${esc(c.name)}"></option>`).join("");
+    document.getElementById("customerOptions").innerHTML = state.customers.slice(0, 200).map((c) => `<option value="${esc(c.name)}"></option>`).join("");
 
     const items = [...state.orders].reverse().filter((o) => {
       const matchesFilter = filter === "All" || o.status === filter;
@@ -1466,7 +1585,8 @@ grant execute on function public.delete_account() to authenticated;`;
       return;
     }
 
-    list.innerHTML = items.map((o) => {
+    const page = paged(items, "orders");
+    list.innerHTML = page.shown.map((o) => {
       const balance = orderBalance(o);
       const overdue = o.dueDate && o.dueDate <= todayISO() && balance > 0;
       const detail = paymentOpenId === o.id ? `
@@ -1534,13 +1654,13 @@ grant execute on function public.delete_account() to authenticated;`;
             <button class="btn ghost" data-order-edit="${o.id}">Edit</button>
             <button class="btn ghost" data-invoice="${esc(o.id)}">Invoice</button>
             <button class="btn ghost" data-message-order="${esc(o.phone)}">Message</button>
-            <a href="https://wa.me/${cleanPhone(o.phone)}?text=${encodeURIComponent("Hello " + o.customerName + ", update on order " + o.code + ".")}" target="_blank" rel="noopener">WhatsApp</a>
+            <button class="btn ghost" data-whatsapp-order="${o.id}">WhatsApp</button>
             <button class="btn danger-ghost" data-order-delete="${o.id}">Delete</button>
           </div>
           ${detail}
         </div>
       `;
-    }).join("");
+    }).join("") + (page.more ? moreButton("orders", page.remaining) : "");
   }
 
   /* ---------- Render: customers ---------- */
@@ -1552,7 +1672,8 @@ grant execute on function public.delete_account() to authenticated;`;
       list.innerHTML = '<div class="empty-state">' + (query ? "No customers match that search." : "Add a customer, or save an order to create one automatically.") + '</div>';
       return;
     }
-    list.innerHTML = items.map((c) => {
+    const page = paged(items, "customers");
+    list.innerHTML = page.shown.map((c) => {
       const balance = customerBalance(c);
       const orders = customerOrders(c);
       return `
@@ -1574,7 +1695,7 @@ grant execute on function public.delete_account() to authenticated;`;
           </div>
         </div>
       `;
-    }).join("");
+    }).join("") + (page.more ? moreButton("customers", page.remaining) : "");
   }
 
   /* ---------- Render: chat ---------- */
@@ -1584,7 +1705,8 @@ grant execute on function public.delete_account() to authenticated;`;
       box.innerHTML = '<div class="empty-state">Add a customer or order to start a conversation.</div>';
       return;
     }
-    box.innerHTML = state.customers.map((c) => {
+    const page = paged(state.customers, "threads");
+    box.innerHTML = page.shown.map((c) => {
       const chat = state.chats[c.phone] || [];
       const last = chat.length ? chat[chat.length - 1].text : "Start the conversation";
       return `
@@ -1596,7 +1718,7 @@ grant execute on function public.delete_account() to authenticated;`;
           </span>
         </button>
       `;
-    }).join("");
+    }).join("") + (page.more ? moreButton("threads", page.remaining) : "");
   }
 
   function renderChat() {
@@ -1761,7 +1883,7 @@ grant execute on function public.delete_account() to authenticated;`;
       toast("Select a conversation first.", "warn");
       return;
     }
-    window.open("https://wa.me/" + cleanPhone(activePhone) + "?text=" + encodeURIComponent(text || "Hello!"), "_blank", "noopener");
+    openWhatsAppTo(activePhone, text);
   }
 
   /* ---------- Actions: products ---------- */
@@ -2234,24 +2356,41 @@ function copyInvoice() {
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.content = light ? "#fbf8f1" : "#050605";
     const shop = state.settings.shopName || "My Shop";
+    const displayShop = shop.toLocaleUpperCase();
     document.getElementById("shopName").value = shop;
-    document.getElementById("shopChip").textContent = shop;
-    const acct = document.getElementById("accountName"); if (acct) acct.textContent = shop;
+    document.getElementById("shopChip").textContent = displayShop;
+    const acct = document.getElementById("accountName"); if (acct) acct.textContent = displayShop;
     const emailEl = document.getElementById("accountEmail");
-    if (emailEl && guestMode) emailEl.textContent = uiText("Local demo · no cloud", "Local demo · no cloud");
+    if (emailEl && guestMode) emailEl.textContent = "Local workspace · no cloud";
     else if (emailEl && currentUser) emailEl.textContent = currentUser.email || currentUser.phone || "Signed in";
+    else if (emailEl) emailEl.textContent = "Local workspace · no account";
+    const profileEmail = document.getElementById("profileEmail");
+    if (profileEmail) profileEmail.textContent = currentUser ? (currentUser.email || currentUser.phone || "Signed in") : "Local workspace · no cloud";
+    const profilePhone = document.getElementById("profilePhoneCurrent");
+    if (profilePhone) profilePhone.textContent = currentUser && currentUser.phone ? currentUser.phone : "Not set";
     const guestChip = document.getElementById("guestChip"); if (guestChip) guestChip.hidden = !guestMode;
-    const changeBtn = document.getElementById("changePasswordBtn"); if (changeBtn) changeBtn.hidden = guestMode;
-    const deleteBtn = document.getElementById("deleteAccountBtn"); if (deleteBtn) deleteBtn.hidden = guestMode;
+    const accountReady = !guestMode && !!currentUser;
+    const changeBtn = document.getElementById("changePasswordBtn"); if (changeBtn) changeBtn.hidden = !accountReady;
+    const logoutBtn = document.getElementById("logoutBtn"); if (logoutBtn) logoutBtn.hidden = !accountReady && !guestMode;
+    const deleteBtn = document.getElementById("deleteAccountBtn"); if (deleteBtn) deleteBtn.hidden = !accountReady;
+    const canChangePhone = accountReady && !!sb;
+    const changePhoneBtn = document.getElementById("changePhoneBtn"); if (changePhoneBtn) changePhoneBtn.hidden = !canChangePhone;
+    const phoneOtpBox = document.getElementById("phoneOtpBox"); if (phoneOtpBox && !canChangePhone) phoneOtpBox.hidden = true;
     const hour = new Date().getHours();
     const greet = hour < 12
-      ? uiText("Good morning", "Good morning")
-      : hour < 17 ? uiText("Good afternoon", "Good afternoon") : uiText("Good evening", "Good evening");
-    document.getElementById("greeting").textContent = greet + ", " + shop;
+      ? uiText("GOOD MORNING", "GOOD MORNING")
+      : hour < 17 ? uiText("GOOD AFTERNOON", "GOOD AFTERNOON") : uiText("GOOD EVENING", "GOOD EVENING");
+    const greetEl = document.getElementById("greeting");
+    greetEl.textContent = "";
+    greetEl.append(document.createTextNode(greet + ", "));
+    const shopStrong = document.createElement("strong");
+    shopStrong.textContent = displayShop;
+    greetEl.appendChild(shopStrong);
     document.getElementById("todayLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
   }
 
   function renderAll() {
+    invalidateStateIndexes();
     renderMetrics();
     renderRecent();
     renderStockWatch();
@@ -2279,14 +2418,15 @@ function copyInvoice() {
       return;
     }
     const total = totals();
-    list.innerHTML = [...state.expenses].reverse().map((e) => `
+    const page = paged([...state.expenses].reverse(), "expenses");
+    list.innerHTML = page.shown.map((e) => `
       <div class="row">
         <div class="row-main">
           <div><div class="row-title">${esc(e.name)} — ${money(e.amount)}</div><div class="row-sub">${esc(e.category || "Other")} · ${esc(prettyDate(e.date))}</div></div>
           <button class="btn danger-ghost" data-expense-delete="${e.id}">Delete</button>
         </div>
       </div>
-    `).join("") + `<div class="row"><div class="row-main"><div><div class="row-title">Delivered sales ${money(total.sales)}</div><div class="row-sub">Costs and expenses subtracted</div></div><strong>${money(total.profit)}</strong></div></div>`;
+    `).join("") + (page.more ? moreButton("expenses", page.remaining) : "") + `<div class="row"><div class="row-main"><div><div class="row-title">Delivered sales ${money(total.sales)}</div><div class="row-sub">Costs and expenses subtracted</div></div><strong>${money(total.profit)}</strong></div></div>`;
   }
 
   /* ---------- Backup reminder ---------- */
@@ -2326,7 +2466,8 @@ function copyInvoice() {
       box.innerHTML = '<div class="empty-state">Nothing due. Set a payment due date on an order to see it here.</div>';
       return;
     }
-    box.innerHTML = items.map((o) => {
+    const page = paged(items, "followups");
+    box.innerHTML = page.shown.map((o) => {
       const overdue = o.dueDate < todayISO();
       return `
         <div class="row">
@@ -2349,7 +2490,7 @@ function copyInvoice() {
           </div>
         </div>
       `;
-    }).join("");
+    }).join("") + (page.more ? moreButton("followups", page.remaining) : "");
   }
 
   function reminderForOrder(order) {
@@ -2473,7 +2614,7 @@ function copyInvoice() {
       <strong>Suggested from your message</strong>
       <p class="field-hint">Customer: ${esc(p.name || (p.phone ? "From message" : "Not detected"))}${p.phone ? " · " + esc(p.phone) : ""}</p>
       <p class="field-hint">Items: ${p.items.length ? esc(p.items.map((i) => num(i.qty) + " × " + i.name).join(", ")) : "No catalogue items detected — add products first, or fill the form manually."}</p>
-      <div class="row-actions"><button class="btn primary" data-paste-use>Fill order form →</button></div>
+      <div class="row-actions"><button class="btn primary" data-paste-use>Fill order form ${ICON_ARROW}</button></div>
     `;
     box.hidden = false;
   }
@@ -2581,7 +2722,7 @@ function copyInvoice() {
     const balance = customerBalance(customer);
     const lines = ["*" + (state.settings.shopName || "My Shop") + " — Account Statement*", "Customer: " + customer.name + " · " + customer.phone, ""];
     events.forEach((e) => {
-      lines.push(shortDate(e.date) + "  " + (e.kind === "order" ? "Billed " : "Received ") + e.title + "  " + money(Math.abs(e.amount)) + "  →  " + money(e.balance));
+      lines.push(shortDate(e.date) + "  " + (e.kind === "order" ? "Billed " : "Received ") + e.title + "  " + money(Math.abs(e.amount)) + "  |  " + money(e.balance));
     });
     if (!events.length) lines.push("No entries yet.");
     lines.push("", "Total " + (balance >= 0 ? "due" : "advance") + ": " + money(Math.abs(balance)), "Thank you!");
@@ -2613,7 +2754,8 @@ function copyInvoice() {
       list.innerHTML = '<div class="empty-state">No suppliers yet. Add one to track what you owe.</div>';
       return;
     }
-    list.innerHTML = state.suppliers.map((s) => {
+    const page = paged(state.suppliers, "suppliers");
+    list.innerHTML = page.shown.map((s) => {
       const balance = supplierBalance(s);
       return `
         <div class="row ${activeSupplierId === s.id ? "active-ledger" : ""}">
@@ -2633,7 +2775,7 @@ function copyInvoice() {
           </div>
         </div>
       `;
-    }).join("");
+    }).join("") + (page.more ? moreButton("suppliers", page.remaining) : "");
   }
 
   function renderSupplierLedger() {
@@ -2845,13 +2987,14 @@ function copyInvoice() {
       box.innerHTML = '<div class="empty-state">' + (onlyAvail ? "No products available right now." : "Add products to build a price list.") + "</div>";
       return;
     }
-    box.innerHTML = products.map((p) => {
+    const page = paged(products, "priceProducts");
+    box.innerHTML = page.shown.map((p) => {
       const avail = availability(p);
       return `<label class="check-line">
         <input type="checkbox" data-price-product="${esc(p.id)}" ${selectedPriceIds.has(p.id) ? "checked" : ""} />
         <span>${esc(p.name)} · ${money(p.price)} <small>(${Math.max(0, avail)} ${esc(p.unit || "pc")} available)</small></span>
       </label>`;
-    }).join("");
+    }).join("") + (page.more ? moreButton("priceProducts", page.remaining) : "");
   }
 
   function generatePriceListText() {
@@ -3112,7 +3255,30 @@ function copyInvoice() {
       } catch (err) { toast(friendlyError(err, "Logout failed."), "warn"); } finally { btn.disabled = false; }
     });
     document.getElementById("deleteAccountBtn").addEventListener("click", deleteAccount);
+    document.getElementById("changePhoneBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("changePhoneBtn"); btn.disabled = true;
+      try { await requestPhoneChange(); }
+      catch (err) { toast(friendlyError(err, "Could not send verification code."), "warn"); }
+      finally { btn.disabled = false; }
+    });
+    document.getElementById("verifyPhoneBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("verifyPhoneBtn"); btn.disabled = true;
+      try { await verifyPhoneChange(); }
+      catch (err) { toast(friendlyError(err, "Could not verify the code."), "warn"); }
+      finally { btn.disabled = false; }
+    });
 
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest && event.target.closest("[data-show-more]");
+      if (!btn) return;
+      const key = btn.dataset.showMore;
+      listLimits[key] = (listLimits[key] || ROW_PAGE) + ROW_PAGE;
+      const renderers = {
+        products: renderProducts, orders: renderOrders, customers: renderCustomers, threads: renderThreads,
+        expenses: renderExpenses, suppliers: renderSuppliers, priceProducts: renderPriceProducts, followups: renderFollowups
+      };
+      (renderers[key] || renderAll)();
+    });
     document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.go)));
     const menuBtn = document.getElementById("menuBtn");
@@ -3174,16 +3340,22 @@ function copyInvoice() {
       renderAll();
       toast("Workspace reset.");
     });
-    document.getElementById("shopName").addEventListener("change", (e) => {
-      state.settings.shopName = e.target.value.trim() || "My Shop";
+    const saveShopName = () => {
+      const input = document.getElementById("shopName");
+      state.settings.shopName = input.value.trim() || "My Shop";
       save();
       applySettings();
+    };
+    document.getElementById("shopName").addEventListener("change", saveShopName);
+    document.getElementById("saveShopBtn").addEventListener("click", () => {
+      saveShopName();
+      toast("Shop name saved.");
     });
 
     /* Products */
     document.getElementById("productForm").addEventListener("submit", saveProduct);
     document.getElementById("cancelProductEdit").addEventListener("click", () => { resetProductForm(); });
-    document.getElementById("productSearch").addEventListener("input", renderProducts);
+    document.getElementById("productSearch").addEventListener("input", debounce(() => { listLimits.products = ROW_PAGE; renderProducts(); }, 120));
     document.getElementById("productList").addEventListener("click", (event) => {
       const add = event.target.dataset.stockAdd;
       const set = event.target.dataset.stockSet;
@@ -3230,10 +3402,10 @@ function copyInvoice() {
     document.getElementById("orderForm").addEventListener("submit", saveOrder);
     document.getElementById("cancelOrderEdit").addEventListener("click", resetOrderForm);
     document.getElementById("addItemBtn").addEventListener("click", () => { addItemRow(null); updateTotals(); });
-    document.getElementById("orderSearch").addEventListener("input", renderOrders);
-    document.getElementById("orderFilter").addEventListener("change", renderOrders);
-    document.getElementById("orderFrom").addEventListener("change", renderOrders);
-    document.getElementById("orderTo").addEventListener("change", renderOrders);
+    document.getElementById("orderSearch").addEventListener("input", debounce(() => { listLimits.orders = ROW_PAGE; renderOrders(); }, 120));
+    document.getElementById("orderFilter").addEventListener("change", () => { listLimits.orders = ROW_PAGE; renderOrders(); });
+    document.getElementById("orderFrom").addEventListener("change", () => { listLimits.orders = ROW_PAGE; renderOrders(); });
+    document.getElementById("orderTo").addEventListener("change", () => { listLimits.orders = ROW_PAGE; renderOrders(); });
     document.getElementById("clearDateFilters").addEventListener("click", () => {
       document.getElementById("orderFrom").value = "";
       document.getElementById("orderTo").value = "";
@@ -3272,6 +3444,7 @@ function copyInvoice() {
       const repeat = event.target.dataset.orderRepeat;
       const invoice = event.target.dataset.invoice;
       const message = event.target.dataset.messageOrder;
+      const whatsapp = event.target.dataset.whatsappOrder;
       const del = event.target.dataset.orderDelete;
       const add = event.target.dataset.paymentAdd;
       const remove = event.target.dataset.paymentDelete;
@@ -3281,6 +3454,11 @@ function copyInvoice() {
       if (edit) { startOrderEdit(edit); return; }
       if (invoice) { openInvoice(invoice); return; }
       if (message) { openChatForPhone(message); return; }
+      if (whatsapp) {
+        const order = state.orders.find((o) => o.id === whatsapp);
+        if (order) openWhatsAppTo(order.phone, "Hello " + order.customerName + ", update on order " + order.code + ".");
+        return;
+      }
       if (add) { addPayment(add); return; }
       if (remove) {
         if (!askConfirm("Remove this payment entry?")) return;
@@ -3308,7 +3486,7 @@ function copyInvoice() {
     /* Customers */
     document.getElementById("customerForm").addEventListener("submit", saveCustomer);
     document.getElementById("cancelCustomerEdit").addEventListener("click", resetCustomerForm);
-    document.getElementById("customerSearch").addEventListener("input", renderCustomers);
+    document.getElementById("customerSearch").addEventListener("input", debounce(() => { listLimits.customers = ROW_PAGE; renderCustomers(); }, 120));
     function handleCustomerAction(target) {
       const message = target.dataset.messageCustomer;
       const ledger = target.dataset.ledger;
@@ -3524,7 +3702,7 @@ function copyInvoice() {
       toast("Day Book generated.");
     });
     document.getElementById("copyDayBook").addEventListener("click", () => copyReportText(dayBookText, "Day Book"));
-    document.getElementById("priceOnlyAvailable").addEventListener("change", () => { clearPriceList(); renderPriceProducts(); });
+    document.getElementById("priceOnlyAvailable").addEventListener("change", () => { listLimits.priceProducts = ROW_PAGE; clearPriceList(); renderPriceProducts(); });
     document.getElementById("priceProducts").addEventListener("change", (event) => {
       const id = event.target.dataset.priceProduct;
       if (!id) return;

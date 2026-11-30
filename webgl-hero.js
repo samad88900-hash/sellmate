@@ -10,11 +10,12 @@
 
   let renderer;
   try {
-    renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: "default" });
   } catch (_) {
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  /* Cap resolution: high DPR + AA was the main source of scroll/input jank. */
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   if (T.sRGBEncoding) renderer.outputEncoding = T.sRGBEncoding;
   if (T.ACESFilmicToneMapping) {
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -79,11 +80,11 @@
     draw(ctx, w, h);
     const tex = new T.CanvasTexture(c);
     if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
-    if (renderer.capabilities.getMaxAnisotropy) tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (renderer.capabilities.getMaxAnisotropy) tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 2);
     return tex;
   }
 
-  const envTex = makeTexture(1024, 512, function (ctx, w, h) {
+  const envTex = makeTexture(512, 256, function (ctx, w, h) {
     const base = ctx.createLinearGradient(0, 0, 0, h);
     base.addColorStop(0, "#f7f0e2");
     base.addColorStop(0.48, "#fbf8f1");
@@ -92,21 +93,23 @@
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
 
-    const warm = ctx.createRadialGradient(250, 150, 8, 250, 150, 250);
+    const warmX = w * 0.24, warmY = h * 0.29, warmR = w * 0.24;
+    const warm = ctx.createRadialGradient(warmX, warmY, 8, warmX, warmY, warmR);
     warm.addColorStop(0, "rgba(255,238,200,.96)");
     warm.addColorStop(1, "rgba(255,238,200,0)");
     ctx.fillStyle = warm;
-    ctx.fillRect(0, 0, 540, 420);
+    ctx.fillRect(0, 0, w * 0.55, h);
 
-    const green = ctx.createRadialGradient(780, 170, 8, 780, 170, 220);
+    const greenX = w * 0.76, greenY = h * 0.33, greenR = w * 0.22;
+    const green = ctx.createRadialGradient(greenX, greenY, 8, greenX, greenY, greenR);
     green.addColorStop(0, "rgba(20,107,82,.5)");
     green.addColorStop(1, "rgba(20,107,82,0)");
     ctx.fillStyle = green;
-    ctx.fillRect(540, 0, 484, 400);
+    ctx.fillRect(w * 0.52, 0, w * 0.48, h);
 
     ctx.fillStyle = "rgba(255,255,255,.78)";
-    ctx.fillRect(120, 86, 190, 18);
-    ctx.fillRect(700, 66, 150, 14);
+    ctx.fillRect(w * 0.12, h * 0.17, w * 0.18, 9);
+    ctx.fillRect(w * 0.68, h * 0.13, w * 0.15, 7);
   });
   envTex.mapping = T.EquirectangularReflectionMapping;
   scene.environment = envTex;
@@ -121,12 +124,12 @@
   });
 
   const mainCanvas = document.createElement("canvas");
-  mainCanvas.width = 1024;
-  mainCanvas.height = 640;
+  mainCanvas.width = 768;
+  mainCanvas.height = 480;
   const mainCtx = mainCanvas.getContext("2d");
   const mainTex = new T.CanvasTexture(mainCanvas);
   if (T.sRGBEncoding) mainTex.encoding = T.sRGBEncoding;
-  if (renderer.capabilities.getMaxAnisotropy) mainTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (renderer.capabilities.getMaxAnisotropy) mainTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 2);
 
   function drawMain(progress) {
     const ctx = mainCtx;
@@ -135,40 +138,42 @@
     ctx.clearRect(0, 0, w, h);
     panel(ctx, w, h);
     ctx.fillStyle = "#27313b";
-    ctx.font = "800 30px system-ui, sans-serif";
-    ctx.fillText("Today's pulse", 58, 86);
-    roundRect(ctx, w - 210, 52, 150, 50, 25);
+    ctx.font = "800 26px system-ui, sans-serif";
+    ctx.fillText("Today's pulse", 48, 72);
+    roundRect(ctx, w - 168, 44, 120, 42, 21);
     ctx.fillStyle = "rgba(20,107,82,.12)";
     ctx.fill();
     ctx.fillStyle = "#146b52";
-    ctx.font = "800 28px system-ui, sans-serif";
-    ctx.fillText("+" + Math.round(42 * progress) + "%", w - 184, 88);
+    ctx.font = "800 24px system-ui, sans-serif";
+    ctx.fillText("+" + Math.round(42 * progress) + "%", w - 148, 72);
 
     const kpis = [
       [Math.round(128 * progress), "Orders"],
       [Math.round(21 * progress), "Pending"],
       ["Rs " + Math.round(84 * progress) + "k", "Collected"]
     ];
+    const col = (w - 96) / 3;
     kpis.forEach(function (kpi, i) {
-      const x = 58 + i * 300;
+      const x = 48 + i * col;
       ctx.fillStyle = "#146b52";
-      ctx.font = "800 52px system-ui, sans-serif";
-      ctx.fillText(String(kpi[0]), x, 180);
+      ctx.font = "800 44px system-ui, sans-serif";
+      ctx.fillText(String(kpi[0]), x, 150);
       ctx.fillStyle = "#6b6f68";
-      ctx.font = "500 24px system-ui, sans-serif";
-      ctx.fillText(kpi[1], x, 218);
+      ctx.font = "500 20px system-ui, sans-serif";
+      ctx.fillText(kpi[1], x, 182);
     });
 
     const bars = [0.46, 0.68, 0.52, 0.82, 0.62, 0.94, 0.72, 0.88];
-    const base = h - 70;
+    const base = h - 54;
+    const step = (w - 96) / bars.length;
     bars.forEach(function (value, i) {
-      const bh = 160 * value * progress;
+      const bh = 120 * value * progress;
       if (bh <= 1) return;
-      const x = 58 + i * 108;
+      const x = 48 + i * step;
       const gradient = ctx.createLinearGradient(0, base - bh, 0, base);
       gradient.addColorStop(0, "#146b52");
       gradient.addColorStop(1, "rgba(20,107,82,.25)");
-      roundRect(ctx, x, base - bh, 78, bh, 12);
+      roundRect(ctx, x, base - bh, Math.max(16, step - 8), bh, 9);
       ctx.fillStyle = gradient;
       ctx.fill();
     });
@@ -201,9 +206,15 @@
     roundRect(ctx, 50, 78, 84, 84, 42);
     ctx.fillStyle = "rgba(20,107,82,.12)";
     ctx.fill();
-    ctx.fillStyle = "#146b52";
-    ctx.font = "900 44px system-ui, sans-serif";
-    ctx.fillText("✓", 74, 141);
+    ctx.strokeStyle = "#146b52";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(70, 120);
+    ctx.lineTo(82, 132);
+    ctx.lineTo(104, 108);
+    ctx.stroke();
     ctx.fillStyle = "#27313b";
     ctx.font = "800 32px system-ui, sans-serif";
     ctx.fillText("Payment received", 158, 118);
@@ -258,8 +269,8 @@
       bevelEnabled: true,
       bevelThickness: bevel,
       bevelSize: bevel,
-      bevelSegments: 3,
-      curveSegments: 12,
+      bevelSegments: 2,
+      curveSegments: 8,
       steps: 1
     });
     geo.center();
@@ -268,15 +279,14 @@
 
     const group = new T.Group();
 
-    const body = new T.Mesh(geo, new T.MeshPhysicalMaterial({
+    /* Standard material avoids the expensive clearcoat pass on low-end GPUs. */
+    const body = new T.Mesh(geo, new T.MeshStandardMaterial({
       color: 0xffffff,
-      metalness: 0.08,
-      roughness: 0.16,
-      clearcoat: 1,
-      clearcoatRoughness: 0.1,
+      metalness: 0.06,
+      roughness: 0.22,
       transparent: true,
       opacity: 0.94,
-      envMapIntensity: 1.15,
+      envMapIntensity: 1,
       side: T.DoubleSide
     }));
     group.add(body);
@@ -409,7 +419,7 @@
     ctx.fillRect(0, 0, w, h);
   });
 
-  const particleCount = 280;
+  const particleCount = 90;
   const particlePositions = new Float32Array(particleCount * 3);
   for (let i = 0; i < particleCount; i++) {
     particlePositions[i * 3] = (Math.random() - 0.5) * 10;
@@ -505,9 +515,19 @@
 
   if (!reduce) {
     const clock = new T.Clock();
+    const authScreen = document.getElementById("authScreen");
     let lastCounterTime = -1;
     let countersDone = false;
-    function animate() {
+    let lastFrame = 0;
+
+    /* Only animate while the login showcase is actually on screen, and cap to ~30fps.
+       This keeps the workspace scroll/input smooth after sign-in. */
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (document.hidden || !authScreen || authScreen.hidden) return;
+      if (now - lastFrame < 32) return;
+      lastFrame = now;
+
       const t = clock.getElapsedTime();
 
       let introProgress = 1;
@@ -548,9 +568,8 @@
         coin.rotation.z = 0.1 * i + Math.sin(t * 0.8 + i) * 0.05;
       });
 
-      if (!document.hidden) renderFrame();
-      requestAnimationFrame(animate);
+      renderFrame();
     }
-    animate();
+    requestAnimationFrame(animate);
   }
 })();

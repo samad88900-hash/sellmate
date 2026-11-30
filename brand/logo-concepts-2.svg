@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" role="img" aria-label="More SellMate logo concepts">
+  <title>More SellMate logo concepts</title>
+  <rect width="760" height="660" fill="#F7F4EC"/>
+
+  <g font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif">
+
+    <!-- 04 — Bag monogram -->
+    <g transform="translate(0,10)">
+      <path d="M38 76 H122 L114 148 H46 Z" fill="none" stroke="#146B52" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M54 76 V52 L80 78 L106 52 V76" fill="none" stroke="#D8B878" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="80" y="130" text-anchor="middle" font-size="44" font-weight="800" fill="#146B52">S</text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">04</text>
+    </g>
+
+    <!-- 05 — Split diamond -->
+    <g transform="translate(0,220)">
+      <path d="M80 38 L38 100 L80 162 Z" fill="#146B52"/>
+      <path d="M80 38 L122 100 L80 162 Z" fill="#D8B878"/>
+      <text x="58" y="114" text-anchor="middle" font-size="44" font-weight="800" fill="#F7F4EC">S</text>
+      <text x="102" y="114" text-anchor="middle" font-size="44" font-weight="800" fill="#27313B">M</text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">05</text>
+    </g>
+
+    <!-- 06 — Editorial S + geometric M -->
+    <g transform="translate(0,430)">
+      <text x="20" y="118" font-size="92" font-weight="900" fill="#146B52">S</text>
+      <path d="M96 118 V56 L124 96 L152 56 V118" fill="none" stroke="#D8B878" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="196" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">06</text>
+    </g>
+
+  </g>
+</svg>

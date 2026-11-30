@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="SellMate mark">
+  <title>SellMate mark</title>
+
+  <rect x="6" y="6" width="148" height="148" rx="42" fill="#146B52"/>
+  <circle cx="132" cy="28" r="6" fill="#D8B878"/>
+
+  <text x="80" y="104" text-anchor="middle"
+        font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif"
+        font-size="82" font-weight="800" letter-spacing="-9"
+        fill="#F7F4EC">S<tspan fill="#D8B878">M</tspan></text>
+</svg>

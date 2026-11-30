@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-label="SellMate logo">
+  <title>SellMate</title>
+
+  <!-- Minimal emerald mark -->
+  <rect x="20" y="40" width="120" height="120" rx="34" fill="#146B52"/>
+  <circle cx="128" cy="56" r="5" fill="#D8B878"/>
+
+  <!-- Clear SM monogram: both letters, tightly kerned -->
+  <text x="80" y="110" text-anchor="middle"
+        font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif"
+        font-size="66" font-weight="800" letter-spacing="-7"
+        fill="#F7F4EC">S<tspan fill="#D8B878">M</tspan></text>
+
+  <!-- Wordmark (unchanged) -->
+  <text x="166" y="113"
+        font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif"
+        font-size="54" font-weight="700" letter-spacing="-1.6"
+        fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+</svg>

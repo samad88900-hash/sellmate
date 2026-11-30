@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 860" width="760" height="860" role="img" aria-label="More unique SellMate logo concepts">
+  <title>More unique SellMate logo concepts</title>
+  <rect width="760" height="860" fill="#F7F4EC"/>
+
+  <g font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif">
+
+    <!-- 18 — Pure lettermark -->
+    <g transform="translate(0,10)">
+      <text x="30" y="118" font-size="72" font-weight="800" letter-spacing="-3.5" fill="#146B52">Sell<tspan fill="#27313B">Mate</tspan></text>
+      <rect x="32" y="138" width="306" height="4" rx="2" fill="#D8B878"/>
+      <circle cx="344" cy="52" r="6" fill="#D8B878"/>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">18</text>
+    </g>
+
+    <!-- 19 — M built from rising bars, S above -->
+    <g transform="translate(0,220)">
+      <text x="34" y="62" font-size="30" font-weight="900" fill="#146B52">S</text>
+      <rect x="34" y="76" width="22" height="76" rx="8" fill="#146B52"/>
+      <rect x="64" y="104" width="22" height="48" rx="8" fill="#146B52"/>
+      <rect x="94" y="76" width="22" height="76" rx="8" fill="#D8B878"/>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">19</text>
+    </g>
+
+    <!-- 20 — Yin-yang monogram -->
+    <g transform="translate(0,430)">
+      <circle cx="80" cy="100" r="58" fill="#D8B878"/>
+      <path d="M80 42 A58 58 0 0 1 80 158 A29 29 0 0 1 80 100 A29 29 0 0 0 80 42 Z" fill="#146B52"/>
+      <circle cx="80" cy="71" r="8" fill="#146B52"/>
+      <circle cx="80" cy="129" r="8" fill="#D8B878"/>
+      <text x="80" y="82" text-anchor="middle" font-size="30" font-weight="800" fill="#F7F4EC">S</text>
+      <text x="80" y="140" text-anchor="middle" font-size="30" font-weight="800" fill="#27313B">M</text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">20</text>
+    </g>
+
+    <!-- 21 — Isometric cube -->
+    <g transform="translate(0,640)">
+      <path d="M80 42 L130 70 L80 98 L30 70 Z" fill="#D8B878"/>
+      <path d="M30 70 L80 98 L80 152 L30 124 Z" fill="#146B52"/>
+      <path d="M130 70 L80 98 L80 152 L130 124 Z" fill="#0F5A44"/>
+      <text x="56" y="118" text-anchor="middle" font-size="30" font-weight="800" fill="#F7F4EC">S</text>
+      <text x="105" y="118" text-anchor="middle" font-size="30" font-weight="800" fill="#F7F4EC">M</text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">21</text>
+    </g>
+
+  </g>
+</svg>

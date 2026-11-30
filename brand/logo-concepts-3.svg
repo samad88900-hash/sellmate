@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 860" width="760" height="860" role="img" aria-label="Even more SellMate logo concepts">
+  <title>Even more SellMate logo concepts</title>
+  <rect width="760" height="860" fill="#F7F4EC"/>
+
+  <g font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif">
+
+    <!-- 07 — Hexagon seal -->
+    <g transform="translate(0,10)">
+      <path d="M80 38 L134 69 L134 131 L80 162 L26 131 L26 69 Z" fill="#146B52"/>
+      <path d="M80 48 L126 74 L126 126 L80 152 L34 126 L34 74 Z" fill="none" stroke="#D8B878" stroke-width="3"/>
+      <text x="80" y="112" text-anchor="middle" font-size="58" font-weight="800" letter-spacing="-6" fill="#F7F4EC">S<tspan fill="#D8B878">M</tspan></text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">07</text>
+    </g>
+
+    <!-- 08 — Reverse gold tile -->
+    <g transform="translate(0,220)">
+      <rect x="20" y="40" width="120" height="120" rx="34" fill="#D8B878"/>
+      <text x="80" y="110" text-anchor="middle" font-size="66" font-weight="900" letter-spacing="-7" fill="#146B52">S<tspan fill="#27313B">M</tspan></text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">08</text>
+    </g>
+
+    <!-- 09 — Slanted slab -->
+    <g transform="translate(0,430)">
+      <path d="M44 40 H140 L116 160 H20 Z" fill="#146B52"/>
+      <path d="M116 40 H140 L132 76 H110 Z" fill="#D8B878"/>
+      <g transform="rotate(-8 80 100)">
+        <text x="80" y="112" text-anchor="middle" font-size="62" font-weight="800" letter-spacing="-6" fill="#F7F4EC">S<tspan fill="#D8B878">M</tspan></text>
+      </g>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">09</text>
+    </g>
+
+    <!-- 10 — Stacked tiles -->
+    <g transform="translate(0,640)">
+      <rect x="26" y="44" width="66" height="66" rx="18" fill="#146B52"/>
+      <text x="59" y="90" text-anchor="middle" font-size="42" font-weight="800" fill="#F7F4EC">S</text>
+      <rect x="74" y="88" width="66" height="66" rx="18" fill="#D8B878"/>
+      <text x="107" y="135" text-anchor="middle" font-size="42" font-weight="800" fill="#27313B">M</text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">10</text>
+    </g>
+
+  </g>
+</svg>

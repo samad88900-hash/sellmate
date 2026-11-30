@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 860" width="760" height="860" role="img" aria-label="Final batch of SellMate logo concepts">
+  <title>Final batch of SellMate logo concepts</title>
+  <rect width="760" height="860" fill="#F7F4EC"/>
+
+  <defs>
+    <clipPath id="diagClip">
+      <rect x="20" y="40" width="120" height="120" rx="34"/>
+    </clipPath>
+  </defs>
+
+  <g font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif">
+
+    <!-- 11 — Price tag -->
+    <g transform="translate(0,10)">
+      <path d="M30 40 H100 L140 80 V150 H30 Z" fill="#146B52"/>
+      <circle cx="52" cy="62" r="11" fill="none" stroke="#D8B878" stroke-width="3"/>
+      <circle cx="52" cy="62" r="5" fill="#F7F4EC"/>
+      <text x="90" y="122" text-anchor="middle" font-size="50" font-weight="800" letter-spacing="-5" fill="#F7F4EC">S<tspan fill="#D8B878">M</tspan></text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">11</text>
+    </g>
+
+    <!-- 12 — Diagonal split tile -->
+    <g transform="translate(0,220)">
+      <rect x="20" y="40" width="120" height="120" rx="34" fill="#146B52"/>
+      <polygon points="20,40 140,40 140,160" fill="#D8B878" clip-path="url(#diagClip)"/>
+      <text x="56" y="124" text-anchor="middle" font-size="46" font-weight="800" fill="#F7F4EC">S</text>
+      <text x="106" y="84" text-anchor="middle" font-size="46" font-weight="800" fill="#27313B">M</text>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">12</text>
+    </g>
+
+    <!-- 13 — Linked tiles -->
+    <g transform="translate(0,430)">
+      <g transform="rotate(-12 65 93)">
+        <rect x="30" y="58" width="70" height="70" rx="22" fill="#146B52"/>
+        <text x="65" y="104" text-anchor="middle" font-size="40" font-weight="800" fill="#F7F4EC">S</text>
+      </g>
+      <g transform="rotate(12 95 93)">
+        <rect x="60" y="58" width="70" height="70" rx="22" fill="#D8B878"/>
+        <text x="95" y="104" text-anchor="middle" font-size="40" font-weight="800" fill="#27313B">M</text>
+      </g>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">13</text>
+    </g>
+
+    <!-- 14 — Vertical initials -->
+    <g transform="translate(0,640)">
+      <text x="22" y="92" font-size="74" font-weight="900" fill="#146B52">S</text>
+      <text x="22" y="158" font-size="74" font-weight="900" fill="#D8B878">M</text>
+      <circle cx="118" cy="60" r="5" fill="#D8B878"/>
+      <text x="180" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">14</text>
+    </g>
+
+  </g>
+</svg>

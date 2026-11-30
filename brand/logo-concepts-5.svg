@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" role="img" aria-label="Most distinctive SellMate logo concepts">
+  <title>Most distinctive SellMate logo concepts</title>
+  <rect width="760" height="660" fill="#F7F4EC"/>
+
+  <defs>
+    <mask id="cut15">
+      <rect x="20" y="40" width="120" height="120" rx="34" fill="#FFFFFF"/>
+      <text x="80" y="110" text-anchor="middle"
+            font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif"
+            font-size="66" font-weight="900" letter-spacing="-7"
+            fill="#000000">SM</text>
+    </mask>
+  </defs>
+
+  <g font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif">
+
+    <!-- 15 — Negative-space cutout -->
+    <g transform="translate(0,10)">
+      <rect x="20" y="40" width="120" height="120" rx="34" fill="#146B52" mask="url(#cut15)"/>
+      <path d="M80 40 A34 34 0 0 1 114 74" fill="none" stroke="#D8B878" stroke-width="3" stroke-linecap="round"/>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">15</text>
+    </g>
+
+    <!-- 16 — Outline monogram -->
+    <g transform="translate(0,220)">
+      <rect x="20" y="40" width="120" height="120" rx="34" fill="none" stroke="#146B52" stroke-width="3"/>
+      <text x="56" y="112" text-anchor="middle" font-size="66" font-weight="800" fill="none" stroke="#146B52" stroke-width="1.6">S</text>
+      <text x="104" y="112" text-anchor="middle" font-size="66" font-weight="800" fill="none" stroke="#D8B878" stroke-width="1.6">M</text>
+      <circle cx="128" cy="56" r="4.5" fill="#D8B878"/>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">16</text>
+    </g>
+
+    <!-- 17 — Single-line knot -->
+    <g transform="translate(0,430)">
+      <path d="M42 132 L42 58 L74 100 L106 58 L106 132" fill="none" stroke="#D8B878" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M100 50 C78 40 54 52 56 72 C58 92 84 92 88 108 C92 124 74 138 52 132" fill="none" stroke="#146B52" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="122" cy="48" r="5" fill="#D8B878"/>
+      <text x="166" y="113" font-size="54" font-weight="700" letter-spacing="-1.6" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">17</text>
+    </g>
+
+  </g>
+</svg>

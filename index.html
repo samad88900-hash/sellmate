@@ -9,19 +9,37 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=101" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=101" />
   <title>SellMate — Seller Workspace</title>
-  <link rel="stylesheet" href="style.css?v=80" />
+  <script>
+    if ("serviceWorker" in navigator) {
+      try {
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (!sessionStorage.getItem("sellmate-sw-reloaded")) {
+            sessionStorage.setItem("sellmate-sw-reloaded", "1");
+            location.reload();
+          }
+        });
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (reg) { reg.update(); });
+        }).catch(function () {});
+      } catch (_) {}
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=101" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
-<body>
+<body class="auth-active">
   <a class="skip-link" href="#mainContent">Skip to main content</a>
-  <section class="auth-screen" id="authScreen" role="main" hidden>
+  <section class="auth-screen" id="authScreen" role="main">
     <div class="auth-showcase" aria-hidden="true">
       <div class="showcase-grain"></div>
+      <div class="showcase-brand">
+        <h1 class="showcase-logo"><span class="logo-cap">S</span>ELL<span class="logo-cap">M</span>ATE<span class="logo-dot"></span></h1>
+        <p class="showcase-kicker">Seller Workspace</p>
+      </div>
       <div class="showcase-copy">
-        <p class="showcase-eyebrow">SellMate · Seller Workspace</p>
         <h2>Every order.<br />One clear view.</h2>
         <p>Orders, stock, payments and customer replies — all in one place, effortlessly simple.</p>
         <div class="showcase-chips">
@@ -52,7 +70,7 @@
           </div>
           <div class="dash-card dash-payment">
             <div class="pay-line">
-              <span class="pay-check">✓</span>
+              <span class="pay-check"><svg class="mini-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
               <span><strong>Payment received</strong><small>Order #SM-1042 · Rs 3,200</small></span>
             </div>
           </div>
@@ -70,7 +88,7 @@
       <div class="auth-brand">
         <div class="brand-mark">SM</div>
         <div>
-          <h1>SellMate</h1>
+          <h1 class="auth-logo"><span class="logo-cap">S</span>ELL<span class="auth-mate"><span class="logo-cap">M</span>ATE</span></h1>
           <p>Sign in to your shop workspace</p>
         </div>
       </div>
@@ -187,12 +205,13 @@
         <div class="brand-copy"><strong>SellMate</strong><span>Seller workspace</span></div>
       </div>
       <nav class="side-nav">
-        <button class="nav-item active" data-view="home"><span aria-hidden="true">⌂</span> Home</button>
-        <button class="nav-item" data-view="products"><span aria-hidden="true">▦</span> Products</button>
-        <button class="nav-item" data-view="orders"><span aria-hidden="true">☰</span> Orders</button>
-        <button class="nav-item" data-view="customers"><span aria-hidden="true">◍</span> Customers</button>
-        <button class="nav-item" data-view="chat"><span aria-hidden="true">✦</span> Chat Studio</button>
-        <button class="nav-item" data-view="more"><span aria-hidden="true">◉</span> More</button>
+        <button class="nav-item active" data-view="home"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg> Home</button>
+        <button class="nav-item" data-view="products"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Products</button>
+        <button class="nav-item" data-view="orders"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> Orders</button>
+        <button class="nav-item" data-view="customers"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M17.5 14.4A5.5 5.5 0 0 1 20.5 19"/></svg> Customers</button>
+        <button class="nav-item" data-view="chat"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.3A8 8 0 1 1 21 12z"/><path d="M8 11h8"/><path d="M8 15h5"/></svg> Chat Studio</button>
+        <button class="nav-item" data-view="more"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg> More</button>
+        <button class="nav-item" data-view="settings"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Settings</button>
       </nav>
       <div class="sidebar-foot">
         <div class="account-card">
@@ -200,9 +219,6 @@
             <strong id="accountName">My Shop</strong>
             <span id="accountEmail">Signed in</span>
           </div>
-          <button class="btn ghost full" id="changePasswordBtn" type="button">Change password</button>
-          <button class="btn ghost full" id="logoutBtn" type="button">Log out</button>
-          <button class="btn danger-ghost full" id="deleteAccountBtn" type="button">Delete account</button>
         </div>
       </div>
     </aside>
@@ -210,7 +226,7 @@
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
           <div>
             <p class="eyebrow" id="todayLabel">Today</p>
             <h1 id="greeting">Welcome back</h1>
@@ -223,8 +239,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3z"/></svg>
             <span data-lang-code>UR</span>
           </button>
-          <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">◐</button>
-          <button class="icon-btn" id="backupBtn" aria-label="Download backup" title="Download backup">⇩</button>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
+          <button class="icon-btn" id="backupBtn" aria-label="Download backup" title="Download backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button>
         </div>
       </header>
 
@@ -248,26 +264,26 @@
           </div>
 
           <div class="metrics">
-            <article class="metric-card"><span class="metric-icon teal">☰</span><p class="metric-label">Today's orders</p><strong class="metric-value" id="mTodayOrders">0</strong><span class="metric-note" id="mTodayNote">0 active</span></article>
+            <article class="metric-card"><span class="metric-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><p class="metric-label">Today's orders</p><strong class="metric-value" id="mTodayOrders">0</strong><span class="metric-note" id="mTodayNote">0 active</span></article>
             <article class="metric-card"><span class="metric-icon gold">₨</span><p class="metric-label">Today's collections</p><strong class="metric-value" id="mCollected">PKR 0</strong><span class="metric-note">Payments received today</span></article>
-            <article class="metric-card"><span class="metric-icon purple">⏳</span><p class="metric-label">Pending balance</p><strong class="metric-value" id="mBalance">PKR 0</strong><span class="metric-note" id="mBalanceNote">From 0 customers</span></article>
-            <article class="metric-card"><span class="metric-icon blue">▦</span><p class="metric-label">Low availability</p><strong class="metric-value" id="mLow">0</strong><span class="metric-note" id="mLowNote">Products to watch</span></article>
+            <article class="metric-card"><span class="metric-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><p class="metric-label">Pending balance</p><strong class="metric-value" id="mBalance">PKR 0</strong><span class="metric-note" id="mBalanceNote">From 0 customers</span></article>
+            <article class="metric-card"><span class="metric-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg></span><p class="metric-label">Low availability</p><strong class="metric-value" id="mLow">0</strong><span class="metric-note" id="mLowNote">Products to watch</span></article>
           </div>
 
           <div class="home-grid">
             <section class="panel">
-              <div class="panel-head"><h3>Recent orders</h3><button class="text-btn" data-go="orders">View all →</button></div>
+              <div class="panel-head"><h3>Recent orders</h3><button class="text-btn" data-go="orders">View all <svg class="arr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
               <div id="recentOrders" class="list"></div>
             </section>
             <section class="panel">
-              <div class="panel-head"><h3>Stock watch</h3><button class="text-btn" data-go="products">Manage →</button></div>
+              <div class="panel-head"><h3>Stock watch</h3><button class="text-btn" data-go="products">Manage <svg class="arr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
               <div id="stockWatch" class="list"></div>
             </section>
           </div>
 
           <div class="home-grid">
             <section class="panel">
-              <div class="panel-head"><h3>Pending payments</h3><button class="text-btn" data-go="customers">All customers →</button></div>
+              <div class="panel-head"><h3>Pending payments</h3><button class="text-btn" data-go="customers">All customers <svg class="arr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
               <div id="pendingPayments" class="list"></div>
             </section>
             <section class="panel">
@@ -280,7 +296,7 @@
                 <div class="panel-tools">
                   <span class="metric-note">Due dates you set on orders</span>
                   <button class="text-btn" id="selectAllFollowups">Select all</button>
-                  <button class="btn ghost" id="bulkFollowup">Open selected ↗</button>
+                  <button class="btn ghost" id="bulkFollowup">Open selected <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
                 </div>
               </div>
               <div id="followupList" class="list"></div>
@@ -288,8 +304,8 @@
           </div>
 
           <section class="panel accent-panel">
-            <div><h3>✦ Smart drafts are ready</h3><p>Turn any order into a WhatsApp or Instagram reply using your own shop data. Nothing is sent automatically.</p></div>
-            <button class="btn primary" data-go="chat">Open Chat Studio →</button>
+            <div><h3><svg class="spark-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg> Smart drafts are ready</h3><p>Turn any order into a WhatsApp or Instagram reply using your own shop data. Nothing is sent automatically.</p></div>
+            <button class="btn primary" data-go="chat">Open Chat Studio <svg class="arr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
           </section>
         </section>
 
@@ -417,7 +433,7 @@
             </div>
             <div class="draft-actions">
               <button class="btn ghost" id="copyStatement">Copy statement</button>
-              <button class="btn primary" id="whatsappStatement">Open WhatsApp ↗</button>
+              <button class="btn primary" id="whatsappStatement">Open WhatsApp <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
             </div>
           </section>
         </section>
@@ -426,7 +442,7 @@
         <section class="view" id="view-chat">
           <div class="section-head">
             <div><h2>Chat Studio</h2><p>Smart drafts built from real orders. Copy for Instagram, open prefilled in WhatsApp.</p></div>
-            <span class="chip demo">Offline drafts · no API key</span>
+            <span class="chip offline">Offline drafts · no API key</span>
           </div>
           <div class="chat-layout">
             <aside class="panel thread-panel">
@@ -437,13 +453,13 @@
               <div class="chat-head">
                 <div><h3 id="chatName">Select a conversation</h3><p id="chatMeta">Choose a customer on the left.</p></div>
                 <div class="chat-links">
-                  <button class="icon-btn" id="whatsAppBtn" title="Open WhatsApp" aria-label="Open WhatsApp">↗</button>
-                  <button class="icon-btn" id="instagramBtn" title="Open Instagram profile" aria-label="Open Instagram profile">◎</button>
+                  <button class="icon-btn" id="whatsAppBtn" title="Open WhatsApp" aria-label="Open WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
+                  <button class="icon-btn" id="instagramBtn" title="Open Instagram profile" aria-label="Open Instagram profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></button>
                 </div>
               </div>
               <div id="chatMessages" class="messages"><div class="empty-state">Pick a customer to get started.</div></div>
               <div class="reply-paste">
-                <div class="panel-head"><h3>Paste buyer message → ready reply</h3><button class="text-btn" id="toggleReplyPaste">Open</button></div>
+                <div class="panel-head"><h3>Paste buyer message <svg class="arr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg> ready reply</h3><button class="text-btn" id="toggleReplyPaste">Open</button></div>
                 <div id="replyPasteBody" hidden>
                   <p class="field-hint">Paste their question. SellMate picks the closest reply and fills in your order details.</p>
                   <textarea id="replyPasteText" class="paste-text" rows="3" placeholder="e.g. Is the blue kurta available? What is the price?"></textarea>
@@ -460,16 +476,16 @@
                 <button class="mini-btn" data-template="followup">Follow-up</button>
               </div>
               <div class="ai-draft" id="aiDraftBox" hidden>
-                <div class="ai-draft-head"><span>✦ Smart draft</span><button class="text-btn" id="useDraft">Use this →</button></div>
+                <div class="ai-draft-head"><span><svg class="spark-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg> Smart draft</span><button class="text-btn" id="useDraft">Use this <svg class="arr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
                 <p id="aiDraftText"></p>
                 <div class="draft-actions">
                   <button class="btn ghost" id="copyDraft">Copy text</button>
-                  <button class="btn primary" id="sendWhatsApp">Open WhatsApp ↗</button>
+                  <button class="btn primary" id="sendWhatsApp">Open WhatsApp <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
                 </div>
               </div>
               <form id="chatForm" class="composer">
                 <input id="chatInput" placeholder="Type a reply…" autocomplete="off" />
-                <button class="btn primary" type="submit">Save note ↗</button>
+                <button class="btn primary" type="submit">Save note <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
               </form>
             </section>
           </div>
@@ -492,8 +508,7 @@
             </section>
             <div class="stack">
               <section class="panel">
-                <div class="panel-head"><h3>Shop settings</h3></div>
-                <label class="field">Shop name<input id="shopName" placeholder="e.g. Samad Store" /></label>
+                <div class="panel-head"><h3>Backup &amp; reset</h3></div>
                 <p class="backup-meta" id="lastBackupLabel">No backup downloaded yet.</p>
                 <div class="settings-row">
                   <button class="btn ghost" id="restoreBtn">Restore backup</button>
@@ -539,7 +554,7 @@
               </div>
               <div class="draft-actions">
                 <button class="btn ghost" id="copySupplierStatement">Copy statement</button>
-                <button class="btn primary" id="whatsappSupplier">Open WhatsApp ↗</button>
+                <button class="btn primary" id="whatsappSupplier">Open WhatsApp <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
                 <button class="btn danger-ghost" id="deleteSupplier">Delete supplier</button>
               </div>
             </div>
@@ -580,7 +595,7 @@
                 <div class="row-actions">
                   <button class="btn ghost" id="generatePriceList">Generate</button>
                   <button class="btn ghost" id="copyPriceList">Copy</button>
-                  <button class="btn primary" id="sendPriceList">Open WhatsApp ↗</button>
+                  <button class="btn primary" id="sendPriceList">Open WhatsApp <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
                 </div>
                 <pre id="priceOutput" class="report-output">Generate a price list to share.</pre>
               </div>
@@ -592,7 +607,7 @@
                 <div class="row-actions">
                   <button class="btn ghost" id="generateRestock">Generate</button>
                   <button class="btn ghost" id="copyRestock">Copy</button>
-                  <button class="btn primary" id="sendRestock">Open WhatsApp ↗</button>
+                  <button class="btn primary" id="sendRestock">Open WhatsApp <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button>
                 </div>
                 <pre id="restockOutput" class="report-output">Generate a restock list to send to your supplier.</pre>
               </div>
@@ -622,6 +637,51 @@
             </div>
           </section>
         </section>
+
+        <section class="view" id="view-settings">
+          <div class="section-head"><div><h2>Settings</h2><p>Your profile, account actions and workspace preferences.</p></div></div>
+          <div class="settings-grid">
+            <section class="panel">
+              <div class="panel-head"><h3>My Profile</h3></div>
+              <div class="settings-profile">
+                <div class="settings-current">
+                  <span class="settings-label">Signed in as</span>
+                  <strong id="profileEmail">Signed in</strong>
+                </div>
+                <div class="settings-current">
+                  <span class="settings-label">Current number</span>
+                  <strong id="profilePhoneCurrent">Not set</strong>
+                </div>
+
+                <div class="settings-block">
+                  <label class="field">Change number<input id="profilePhone" inputmode="tel" placeholder="03001234567 or +923001234567" /></label>
+                  <button class="btn primary" id="changePhoneBtn" type="button">Send verification code</button>
+                  <div class="settings-inline" id="phoneOtpBox" hidden>
+                    <input id="phoneOtpInput" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Verification code" />
+                    <button class="btn ghost" id="verifyPhoneBtn" type="button">Verify &amp; change</button>
+                  </div>
+                  <p class="field-hint">A code is sent to the new number. Confirm it to update your account.</p>
+                </div>
+
+                <div class="settings-block">
+                  <label class="field">Shop name<input id="shopName" placeholder="e.g. Samad Store" /></label>
+                  <button class="btn ghost" id="saveShopBtn" type="button">Save shop name</button>
+                  <p class="field-hint">Displayed in uppercase across your workspace.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>Account actions</h3></div>
+              <div class="stack">
+                <button class="btn ghost full" id="changePasswordBtn" type="button">Change password</button>
+                <button class="btn ghost full" id="logoutBtn" type="button">Log out</button>
+                <button class="btn danger-ghost full" id="deleteAccountBtn" type="button">Delete account</button>
+              </div>
+              <p class="field-hint">Account actions are available for signed-in users only.</p>
+            </section>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -629,20 +689,20 @@
   <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
   <nav class="bottom-nav" aria-label="Mobile navigation">
-    <button class="nav-item active" data-view="home"><span>⌂</span>Home</button>
-    <button class="nav-item" data-view="products"><span>▦</span>Products</button>
-    <button class="nav-item" data-view="orders"><span>☰</span>Orders</button>
-    <button class="nav-item" data-view="customers"><span>◍</span>Customers</button>
-    <button class="nav-item" data-view="chat"><span>✦</span>Chat</button>
+    <button class="nav-item active" data-view="home"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Home</button>
+    <button class="nav-item" data-view="products"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Products</button>
+    <button class="nav-item" data-view="orders"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Orders</button>
+    <button class="nav-item" data-view="customers"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M17.5 14.4A5.5 5.5 0 0 1 20.5 19"/></svg>Customers</button>
+    <button class="nav-item" data-view="chat"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.3A8 8 0 1 1 21 12z"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>Chat</button>
   </nav>
 
   <div class="toast-area" id="toastArea" aria-live="polite"></div>
   <script src="lang.js"></script>
   <script src="supabase-config.js"></script>
   <script src="three.min.js"></script>
-  <script src="webgl-hero.js?v=80"></script>
-  <script src="script.js"></script>
-  <script src="help-kb.js"></script>
-  <script src="help-chat.js"></script>
+  <script src="webgl-hero.js?v=101"></script>
+  <script src="script.js?v=101"></script>
+  <script src="help-kb.js?v=101"></script>
+  <script src="help-chat.js?v=101"></script>
 </body>
 </html>

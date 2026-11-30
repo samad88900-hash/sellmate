@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1260" width="760" height="1260" role="img" aria-label="SellMate lettermark options">
+  <title>SellMate lettermark options</title>
+  <rect width="760" height="1260" fill="#F7F4EC"/>
+
+  <g font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif">
+
+    <!-- 22 — Wide uppercase -->
+    <g transform="translate(0,10)">
+      <text x="30" y="120" font-size="58" font-weight="700" letter-spacing="10" fill="#146B52">SELLMATE</text>
+      <rect x="30" y="142" width="430" height="3" rx="1.5" fill="#D8B878"/>
+      <circle cx="470" cy="54" r="6" fill="#D8B878"/>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">22</text>
+    </g>
+
+    <!-- 23 — Stacked -->
+    <g transform="translate(0,220)">
+      <text x="30" y="86" font-size="58" font-weight="800" fill="#27313B">Sell</text>
+      <text x="30" y="146" font-size="58" font-weight="800" fill="#146B52">Mate</text>
+      <rect x="30" y="158" width="152" height="4" rx="2" fill="#D8B878"/>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">23</text>
+    </g>
+
+    <!-- 24 — Light and bold -->
+    <g transform="translate(0,430)">
+      <text x="30" y="118" font-size="68" font-weight="300" fill="#27313B">Sell<tspan font-weight="800" fill="#146B52">Mate</tspan></text>
+      <rect x="188" y="140" width="180" height="4" rx="2" fill="#D8B878"/>
+      <circle cx="384" cy="58" r="5" fill="#D8B878"/>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">24</text>
+    </g>
+
+    <!-- 25 — Outline and solid -->
+    <g transform="translate(0,640)">
+      <text x="30" y="118" font-size="70" font-weight="800" fill="none" stroke="#146B52" stroke-width="1.6">Sell</text>
+      <text x="176" y="118" font-size="70" font-weight="800" fill="#146B52">Mate</text>
+      <rect x="176" y="140" width="180" height="4" rx="2" fill="#D8B878"/>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">25</text>
+    </g>
+
+    <!-- 26 — Lowercase -->
+    <g transform="translate(0,850)">
+      <text x="30" y="118" font-size="74" font-weight="700" letter-spacing="-2" fill="#146B52">sell<tspan fill="#D8B878">mate</tspan></text>
+      <circle cx="398" cy="60" r="6" fill="#D8B878"/>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">26</text>
+    </g>
+
+    <!-- 27 — Serif premium -->
+    <g transform="translate(0,1060)">
+      <text x="30" y="118" font-family="Georgia, Times New Roman, serif" font-size="68" font-weight="700" letter-spacing="-1" fill="#27313B">Sell<tspan fill="#146B52">Mate</tspan></text>
+      <rect x="30" y="140" width="330" height="3" rx="1.5" fill="#D8B878"/>
+      <text x="726" y="108" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1.5" fill="#A09C92">27</text>
+    </g>
+
+  </g>
+</svg>

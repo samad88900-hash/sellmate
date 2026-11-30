@@ -57,14 +57,14 @@
       id: "shop-name",
       keys: ["shop name", "store name", "naam badal", "business name"],
       q: "Shop name kaise badalun?",
-      a: "More → Shop settings → 'Shop name' field me naya naam likho aur field se bahar click karo. Naam turant save ho jayega.",
+      a: "More, Shop settings, 'Shop name' field me naya naam likho aur field se bahar click karo. Naam turant save ho jayega.",
       view: "more"
     },
     {
       id: "add-product",
       keys: ["product", "item add", "catalogue", "sku", "stock add", "naya product"],
       q: "Product kaise add karun?",
-      a: "Products view → 'Add a product' form. SKU, name, sale price, cost price aur stock daalo. 'Save product' dabao. Low-stock alert bhi set kar sakte ho.",
+      a: "Products view me 'Add a product' form. SKU, name, sale price, cost price aur stock daalo. 'Save product' dabao. Low-stock alert bhi set kar sakte ho.",
       view: "products"
     },
     {
@@ -85,14 +85,14 @@
       id: "new-order",
       keys: ["order", "new order", "order banayein", "sale", "bill banayein", "order bill"],
       q: "Order kaise banayein?",
-      a: "Orders view → 'New order'. Customer name/phone likho, item add karo, paid amount daalo aur 'Save order' dabao. Har order ko apna code milta hai.",
+      a: "Orders view me 'New order'. Customer name/phone likho, item add karo, paid amount daalo aur 'Save order' dabao. Har order ko apna code milta hai.",
       view: "orders"
     },
     {
       id: "order-status",
       keys: ["status", "dispatch", "delivered", "cancel order", "return", "tracking"],
       q: "Order status kaise change karein?",
-      a: "Orders list me har row ke paas status dropdown hai. New → Confirmed → Packed → Dispatched → Delivered. Dispatched par stock kam hota hai; cancel/return par wapas.",
+      a: "Orders list me har row ke paas status dropdown hai. New, Confirmed, Packed, Dispatched, Delivered. Dispatched par stock kam hota hai; cancel/return par wapas.",
       view: "orders"
     },
     {
@@ -127,35 +127,35 @@
       id: "supplier",
       keys: ["supplier", "supplier bill", "supplier ka bill", "supplier payment", "payable", "supplier khata", "wholesale"],
       q: "Supplier ka bill/payment kaise record karein?",
-      a: "More → Suppliers. Supplier add karo, phir uske ledger me 'Add bill' ya 'Record payment' dabao. 'Payable' amount wahin dikhta hai.",
+      a: "More, Suppliers. Supplier add karo, phir uske ledger me 'Add bill' ya 'Record payment' dabao. 'Payable' amount wahin dikhta hai.",
       view: "more"
     },
     {
       id: "expense",
       keys: ["expense", "kharcha", "cost", "rent", "packaging"],
       q: "Expense kaise add karein?",
-      a: "More → Expenses. Naam, amount aur category daalo. Monthly summary me ye expenses profit se subtract hote hain.",
+      a: "More, Expenses. Naam, amount aur category daalo. Monthly summary me ye expenses profit se subtract hote hain.",
       view: "more"
     },
     {
       id: "backup",
       keys: ["backup", "download", "backup download", "save data", "export backup", "json"],
       q: "Backup kaise download karein?",
-      a: "Upar right me download icon (⇩) ya More → Shop settings → 'Restore backup' ke paas backup option. Pure data JSON file me download hota hai.",
+      a: "Upar right me download icon ya More, Shop settings, 'Restore backup' ke paas backup option. Pure data JSON file me download hota hai.",
       action: "backup"
     },
     {
       id: "restore",
       keys: ["restore", "import", "backup wapas", "recover data"],
       q: "Backup wapas kaise restore karein?",
-      a: "More → Shop settings → 'Restore backup' dabao, apni SellMate JSON file select karo. Confirm karte hi current data backup se replace ho jayega.",
+      a: "More, Shop settings, 'Restore backup' dabao, apni SellMate JSON file select karo. Confirm karte hi current data backup se replace ho jayega.",
       view: "more"
     },
     {
       id: "reset",
       keys: ["reset", "clear data", "workspace reset", "sab mitayein"],
       q: "Workspace reset kya karta hai?",
-      a: "More → Shop settings → 'Reset workspace'. Is se is account ka saara cloud data clear ho jata hai. Pehle backup download kar lena zarurat se.",
+      a: "More, Shop settings, 'Reset workspace'. Is se is account ka saara cloud data clear ho jata hai. Pehle backup download kar lena zarurat se.",
       view: "more"
     },
     {
@@ -169,14 +169,14 @@
       id: "csv",
       keys: ["csv", "excel", "csv export", "export csv", "download csv", "csv download", "accounting", "tax"],
       q: "CSV export kahan hai?",
-      a: "More → CSV export. Orders, Payments, Customers, Products aur Suppliers ki alag-alag CSV files milti hain.",
+      a: "More, CSV export. Orders, Payments, Customers, Products aur Suppliers ki alag-alag CSV files milti hain.",
       view: "more"
     },
     {
       id: "profit",
       keys: ["profit", "monthly", "summary", "sales report", "top sellers", "hisab kitab"],
       q: "Monthly profit kaise dekhein?",
-      a: "More → reports me 'Top sellers & monthly summary'. Month choose karke 'Generate' dabao — sales, cost, expenses, net profit aur top items dikhenge.",
+      a: "More, reports me 'Top sellers & monthly summary'. Month choose karke 'Generate' dabao — sales, cost, expenses, net profit aur top items dikhenge.",
       view: "more"
     },
     {
@@ -190,7 +190,7 @@
       id: "theme",
       keys: ["theme", "dark", "light", "color", "screen dark"],
       q: "Dark mode kaise on karein?",
-      a: "Upar right me aadha chand jaisa icon (◐) dabao. App default light mode me khulti hai; dark mode tumhari pasand ke sath save ho jata hai.",
+      a: "Upar right me aadha chand jaisa icon dabao. App default light mode me khulti hai; dark mode tumhari pasand ke sath save ho jata hai.",
       action: "theme"
     },
     {
@@ -204,7 +204,7 @@
       id: "mobile",
       keys: ["mobile nav", "bottom nav", "menu", "sidebar"],
       q: "Mobile par navigation kahan hai?",
-      a: "Mobile par niche bottom nav hai: Home, Products, Orders, Customers, Chat. Upar ☰ se bhi sidebar khul jata hai.",
+      a: "Mobile par niche bottom nav hai: Home, Products, Orders, Customers, Chat. Upar menu button se bhi sidebar khul jata hai.",
       view: "home"
     },
     {
@@ -300,7 +300,7 @@
       id: "shop-name",
       keys: ["shop name", "store name", "change name", "business name"],
       q: "How do I change the shop name?",
-      a: "Go to More → Shop settings and edit the Shop name field. Click outside the field to save. The name updates everywhere.",
+      a: "Go to More, Shop settings and edit the Shop name field. Click outside the field to save. The name updates everywhere.",
       view: "more"
     },
     {
@@ -335,7 +335,7 @@
       id: "order-status",
       keys: ["status", "dispatch", "delivered", "cancel order", "return", "tracking"],
       q: "How do I change an order status?",
-      a: "Each order row has a status dropdown: New → Confirmed → Packed → Dispatched → Delivered. Stock is deducted on Dispatched and restored on cancel or return.",
+      a: "Each order row has a status dropdown: New, Confirmed, Packed, Dispatched, Delivered. Stock is deducted on Dispatched and restored on cancel or return.",
       view: "orders"
     },
     {
@@ -370,35 +370,35 @@
       id: "supplier",
       keys: ["supplier", "payable", "wholesale", "supplier bill", "supplier payment"],
       q: "How do I record supplier bills?",
-      a: "Go to More → Suppliers. Add a supplier, then open its ledger and tap Add bill or Record payment. The payable amount appears there.",
+      a: "Go to More, Suppliers. Add a supplier, then open its ledger and tap Add bill or Record payment. The payable amount appears there.",
       view: "more"
     },
     {
       id: "expense",
       keys: ["expense", "cost", "rent", "packaging", "spend"],
       q: "How do I add an expense?",
-      a: "Go to More → Expenses. Add a name, amount, and category. The monthly summary subtracts these expenses from profit.",
+      a: "Go to More, Expenses. Add a name, amount, and category. The monthly summary subtracts these expenses from profit.",
       view: "more"
     },
     {
       id: "backup",
       keys: ["backup", "download", "backup download", "export backup", "json", "save data"],
       q: "How do I download a backup?",
-      a: "Use the download icon (⇩) at the top right, or go to More → Shop settings near Restore backup. Your whole dataset downloads as a JSON file.",
+      a: "Use the download icon at the top right, or go to More, Shop settings near Restore backup. Your whole dataset downloads as a JSON file.",
       action: "backup"
     },
     {
       id: "restore",
       keys: ["restore", "import", "recover data", "upload backup"],
       q: "How do I restore a backup?",
-      a: "Go to More → Shop settings → Restore backup. Select your SellMate JSON file. Confirming replaces the current data with the backup.",
+      a: "Go to More, Shop settings, Restore backup. Select your SellMate JSON file. Confirming replaces the current data with the backup.",
       view: "more"
     },
     {
       id: "reset",
       keys: ["reset", "clear data", "workspace reset", "erase data"],
       q: "What does Reset workspace do?",
-      a: "Go to More → Shop settings → Reset workspace. This clears all cloud data for this account. Download a backup first.",
+      a: "Go to More, Shop settings, Reset workspace. This clears all cloud data for this account. Download a backup first.",
       view: "more"
     },
     {
@@ -412,14 +412,14 @@
       id: "csv",
       keys: ["csv", "excel", "csv export", "export csv", "download csv", "csv download", "accounting", "tax"],
       q: "Where is CSV export?",
-      a: "Go to More → CSV export. You get separate CSV files for Orders, Payments, Customers, Products, and Suppliers.",
+      a: "Go to More, CSV export. You get separate CSV files for Orders, Payments, Customers, Products, and Suppliers.",
       view: "more"
     },
     {
       id: "profit",
       keys: ["profit", "monthly", "summary", "sales report", "top sellers"],
       q: "How do I see monthly profit?",
-      a: "Go to More → Top sellers & monthly summary. Choose a month and tap Generate to see sales, cost, expenses, net profit, and top items.",
+      a: "Go to More, Top sellers & monthly summary. Choose a month and tap Generate to see sales, cost, expenses, net profit, and top items.",
       view: "more"
     },
     {
@@ -433,7 +433,7 @@
       id: "theme",
       keys: ["theme", "dark", "light", "color", "dark mode"],
       q: "How do I turn on dark mode?",
-      a: "Tap the half-moon icon (◐) at the top right. The app always opens in light mode; dark mode is saved only if you choose it.",
+      a: "Tap the half-moon icon at the top right. The app always opens in light mode; dark mode is saved only if you choose it.",
       action: "theme"
     },
     {
@@ -447,7 +447,7 @@
       id: "mobile",
       keys: ["mobile", "bottom nav", "menu", "sidebar", "navigation"],
       q: "Where is navigation on mobile?",
-      a: "On mobile, use the bottom nav: Home, Products, Orders, Customers, and Chat. The ☰ button also opens the sidebar.",
+      a: "On mobile, use the bottom nav: Home, Products, Orders, Customers, and Chat. The menu button button also opens the sidebar.",
       view: "home"
     },
     {
