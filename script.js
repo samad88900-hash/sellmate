@@ -35,7 +35,7 @@
     suppliers: [],
     chats: {},
     settings: {
-      shopName: "My Shop", theme: "light", language: "ur", nextCode: 1001,
+      shopName: "My Shop", theme: "light", language: "en", nextCode: 1001,
       lastBackupAt: null, backupSnoozedAt: null, replies: {}
     }
   });
@@ -248,8 +248,10 @@
     state = restoring ? readGuestState() : blank();
     state.settings.shopName = state.settings.shopName || "Guest Shop";
     const lang = window.SellMateLang;
-    if (lang && lang.get() === "en") state.settings.language = "en";
-    else if (lang && state.settings.language === "en") lang.set("en", false);
+    if (lang) {
+      if (lang.hasPreference()) state.settings.language = lang.get();
+      else { lang.set("en", false); state.settings.language = "en"; }
+    }
     resetWorkspacePointers();
     persistGuestState();
     showAppShell();
@@ -541,7 +543,7 @@
     const out = Object.assign(base, saved || {}, { replies });
     out.shopName = String(out.shopName || "My Shop").trim() || "My Shop";
     out.theme = out.theme === "dark" ? "dark" : "light";
-    out.language = out.language === "en" ? "en" : "ur";
+    out.language = out.language === "ur" ? "ur" : "en";
     out.nextCode = Math.max(1001, Math.floor(num(out.nextCode, 1001)));
     return out;
   }
@@ -831,6 +833,7 @@
           save();
         } else if (cloudLang === "en" || cloudLang === "ur") {
           lang.set(cloudLang, false);
+          state.settings.language = lang.get();
         }
       }
       editingProduct = editingOrder = editingCustomer = null;
@@ -2307,7 +2310,7 @@ function copyInvoice() {
   }
 
   function syncLanguageControls() {
-    const lang = window.SellMateLang ? window.SellMateLang.get() : "ur";
+    const lang = window.SellMateLang ? window.SellMateLang.get() : "en";
     const english = lang === "en";
     document.querySelectorAll("[data-lang-code]").forEach((el) => { el.textContent = lang.toUpperCase(); });
     const skip = document.querySelector(".skip-link");

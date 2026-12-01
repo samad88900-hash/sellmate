@@ -1,9 +1,9 @@
-/* SellMate language preference — localStorage first, cloud sync handled in script.js. */
+/* SellMate language preference — English by default until the user chooses a language. */
 (function () {
   "use strict";
 
   const KEY = "sellmate-language";
-  let lang = "ur";
+  let lang = "en";
   let explicit = false;
   const listeners = new Set();
 
@@ -16,7 +16,7 @@
   } catch (_) {}
 
   function applyRoot() {
-    document.documentElement.lang = lang === "en" ? "en" : "ur";
+    document.documentElement.lang = lang;
   }
 
   const api = {
@@ -25,10 +25,15 @@
     hasPreference() { return explicit; },
     set(next, markExplicit) {
       const value = next === "en" ? "en" : "ur";
+      if (markExplicit === false && explicit) return lang;
       const changed = value !== lang;
       lang = value;
-      if (markExplicit !== false) explicit = true;
-      try { localStorage.setItem(KEY, lang); } catch (_) {}
+      if (markExplicit !== false) {
+        explicit = true;
+        try { localStorage.setItem(KEY, lang); } catch (_) {}
+      } else {
+        try { localStorage.removeItem(KEY); } catch (_) {}
+      }
       applyRoot();
       if (changed) listeners.forEach((fn) => { try { fn(lang); } catch (_) {} });
       return lang;
